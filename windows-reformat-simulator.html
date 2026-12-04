@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Reformat Simulator · ICT 8</title>
+<style>
+:root{
+  --green:#1f6b3a; --green-d:#134a27; --gold:#d6a928; --gold-l:#f3d98a;
+  --ink:#1b1f24; --muted:#5b6570; --line:#d8dde3; --paper:#f6f4ee; --bad:#b3261e; --ok:#1f7a3a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#e9e6dc;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button{font-family:inherit}
+#app{display:flex;flex-direction:column;height:100vh;min-height:640px}
+
+/* ---------- top bar ---------- */
+#topbar{display:flex;align-items:center;gap:16px;padding:8px 16px;background:var(--green-d);color:#fff;border-bottom:3px solid var(--gold)}
+#topbar .ttl{font-weight:700;letter-spacing:.3px}
+#topbar .ttl small{font-weight:400;opacity:.8;margin-left:8px}
+#topbar .sp{flex:1}
+#topbar .pill{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 12px;font-size:13px;white-space:nowrap}
+#topbar .pill b{color:var(--gold-l)}
+#topbar button{background:var(--gold);color:#222;border:0;border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer}
+#topbar button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+
+/* ---------- main ---------- */
+#main{flex:1;display:flex;gap:14px;padding:14px;min-height:0}
+#bench{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0}
+#monitorWrap{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#monitor{background:#16181b;border-radius:14px;padding:14px 14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+#monitor .brandtag{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#666;font-size:10px;letter-spacing:2px}
+#screen{position:relative;overflow:hidden;background:#000}
+#scrInner{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;overflow:hidden;background:#000;font-family:"Segoe UI",system-ui,sans-serif}
+#stand{width:120px;height:18px;background:linear-gradient(#2a2d31,#16181b);margin:0 auto;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+
+#desk{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:24px;padding:10px 8px 0;flex-wrap:wrap}
+#tower{width:250px;height:118px;background:linear-gradient(180deg,#30343a,#1d2024);border-radius:8px;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.25);color:#aab}
+#tower .lbl{position:absolute;top:8px;left:12px;font-size:10px;letter-spacing:2px;color:#8b93a0}
+#pwr{position:absolute;right:16px;top:28px;width:46px;height:46px;border-radius:50%;border:2px solid #555;background:radial-gradient(#3b3f45,#24272b);cursor:pointer;color:#bbb;font-size:20px;display:flex;align-items:center;justify-content:center}
+#pwr:hover{border-color:var(--gold)}
+#pwrLed{position:absolute;right:33px;top:82px;width:12px;height:4px;border-radius:2px;background:#333}
+#pwrLed.on{background:#4dff7a;box-shadow:0 0 6px #4dff7a}
+.ports{position:absolute;left:14px;top:56px;display:flex;gap:10px}
+.port{width:44px;height:20px;border:2px solid #777;border-radius:3px;background:#0d0e10;position:relative;cursor:pointer}
+.port::after{content:"";position:absolute;left:6px;right:6px;top:4px;height:6px;background:#2b6fd6;border-radius:1px}
+.port.hot{outline:3px dashed var(--gold);outline-offset:3px}
+.port .stick{position:absolute;left:-2px;top:-30px}
+.portlbl{position:absolute;left:14px;top:82px;font-size:10px;color:#8b93a0}
+#tower .vent{position:absolute;left:120px;top:56px;right:80px;height:22px;background:repeating-linear-gradient(90deg,#3a3f46 0 3px,transparent 3px 7px);opacity:.6}
+
+.stick{width:44px;height:28px;display:block;cursor:grab;position:relative;user-select:none}
+.stick .body{position:absolute;left:0;right:0;top:0;height:20px;background:linear-gradient(#e33b3b,#a81d1d);border-radius:4px 4px 2px 2px;color:#fff;font-size:8px;text-align:center;line-height:20px;font-weight:700}
+.stick .plug{position:absolute;left:10px;right:10px;bottom:0;height:9px;background:#c9ccd1;border-radius:0 0 2px 2px}
+.port .stick{transform:rotate(180deg)}
+.port .stick .body{transform:rotate(180deg)}
+#usbTray{width:170px;height:118px;border:2px dashed #b8b2a2;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#7b7464;font-size:12px;text-align:center;padding:6px}
+#usbTray.sel .stick{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+#keys{display:flex;flex-direction:column;gap:6px;align-items:center}
+#keys .row{display:flex;gap:4px}
+#keys button{min-width:38px;height:30px;border-radius:5px;border:1px solid #9a9a9a;background:linear-gradient(#fff,#e3e3e3);box-shadow:0 2px 0 #aaa;font-size:12px;font-weight:600;cursor:pointer;padding:0 6px}
+#keys button:active{transform:translateY(2px);box-shadow:none}
+#keys .cap{font-size:11px;color:#7b7464}
+
+/* ---------- side panel ---------- */
+#side{width:340px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--green)}
+#hint{border-left:5px solid var(--gold);font-size:14px;line-height:1.45}
+#hint.assess{border-left-color:#888;color:var(--muted)}
+#mission ol{margin:0;padding-left:18px;font-size:13px;line-height:1.45}
+#mission li{margin-bottom:4px}
+#mission code{background:#f1efe6;border:1px solid #e1dccb;padding:0 4px;border-radius:3px;font-size:12.5px}
+#log{font-size:12px;max-height:160px;overflow:auto}
+#log div{padding:3px 0;border-bottom:1px dotted #ddd}
+#log .bad{color:var(--bad)}
+#log .good{color:var(--ok)}
+details.gl summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--green)}
+details.gl dl{font-size:12.5px;margin:6px 0 0}
+details.gl dt{font-weight:700;margin-top:6px}
+details.gl dd{margin:0}
+details.gl table{font-size:12px;border-collapse:collapse;margin-top:4px}
+details.gl td{border:1px solid #ddd;padding:2px 6px}
+
+/* ---------- overlay ---------- */
+#overlay{position:fixed;inset:0;background:rgba(20,30,22,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#overlay.hide{display:none}
+.panel{background:var(--paper);border-radius:14px;max-width:760px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.panel .hd{background:var(--green-d);color:#fff;padding:16px 22px;border-bottom:4px solid var(--gold);border-radius:14px 14px 0 0}
+.panel .hd h1{margin:0;font-size:22px}
+.panel .hd p{margin:4px 0 0;opacity:.85;font-size:14px}
+.panel .bd{padding:18px 22px}
+.panel label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.panel input[type=text],.panel select{width:100%;padding:8px 10px;border:1px solid #bbb;border-radius:6px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.choice{display:flex;gap:10px}
+.choice label{flex:1;margin:0;border:2px solid #ccc;border-radius:8px;padding:10px;cursor:pointer;font-weight:400;background:#fff}
+.choice input{margin-right:6px}
+.choice label:has(input:checked){border-color:var(--green);background:#eef6f0}
+.big{background:var(--green);color:#fff;border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.big.gold{background:var(--gold);color:#222}
+.muted{color:var(--muted);font-size:13px}
+.chk{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid #ddd;border-radius:8px;margin:6px 0;background:#fff;cursor:pointer;font-size:14px}
+.chk.right{border-color:var(--ok);background:#eef8f0}
+.chk.wrong{border-color:var(--bad);background:#fbeeee}
+.chk .why{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+table.res{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+table.res th,table.res td{border:1px solid #cfcab9;padding:5px 8px;text-align:left}
+table.res th{background:#dfeee4}
+table.res td.n{text-align:right;white-space:nowrap}
+.banner{padding:10px 12px;border-radius:8px;margin:10px 0;font-weight:600}
+.banner.bad{background:#fbe3e1;color:var(--bad);border:1px solid #e6a49f}
+.banner.ok{background:#e2f3e6;color:var(--ok);border:1px solid #9fd0ab}
+.score{font-size:42px;font-weight:800;color:var(--green)}
+.code{font-family:Consolas,monospace;font-size:18px;background:#fff;border:2px dashed var(--gold);padding:6px 12px;border-radius:6px;display:inline-block}
+.modalbox{background:#fff;border-radius:12px;max-width:420px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.modalbox h2{margin:0 0 8px;font-size:18px}
+.modalbox .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modalbox button{padding:8px 16px;border-radius:6px;border:1px solid #aaa;background:#fff;cursor:pointer;font-weight:600}
+.modalbox button.pri{background:var(--green);color:#fff;border-color:var(--green)}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:8px;z-index:80;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:560px;text-align:center}
+#toast.show{opacity:1}
+#toast.bad{background:var(--bad)}
+#toast.good{background:var(--ok)}
+
+/* =================== SCREENS (960x600 virtual) =================== */
+.scr{position:absolute;inset:0;overflow:hidden}
+.mono{font-family:Consolas,"Lucida Console","Courier New",monospace}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#fff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dots{display:inline-flex;gap:7px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#fff;animation:dt 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}.dots i:nth-child(4){animation-delay:.45s}.dots i:nth-child(5){animation-delay:.6s}
+@keyframes dt{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+.wlogo{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.wlogo i{display:block;background:#1e90ff}
+.w10 .wlogo i{background:#00a4ef}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* POST */
+.post{background:#000;color:#ddd}
+.post .logo{position:absolute;top:200px;left:0;right:0;text-align:center;font-size:64px;font-weight:900;letter-spacing:10px;color:#fff;font-style:italic}
+.post .logo small{display:block;font-size:16px;letter-spacing:6px;color:#999;font-style:normal;font-weight:400}
+.post .msg{position:absolute;left:30px;bottom:40px;font-size:17px;color:#ccc}
+.post .msg b{color:#fff}
+.post .bar{position:absolute;left:30px;bottom:24px;width:300px;height:4px;background:#222}
+.post .bar i{display:block;height:100%;background:#888;width:100%;transition:width linear}
+/* boot menu */
+.bm{background:#000;color:#ccc}
+.bm .box{position:absolute;left:180px;top:120px;width:600px;border:2px solid #9aa;background:#00297a;color:#e6e6e6;padding:0 0 10px}
+.bm .box .t{background:#9aa;color:#00297a;padding:6px 12px;font-weight:700}
+.bm .it{padding:6px 16px;cursor:pointer}
+.bm .it.sel{background:#e6e6e6;color:#00297a}
+.bm .ft{position:absolute;left:180px;top:420px;width:600px;font-size:14px;color:#aaa;line-height:1.6}
+/* bios */
+.bios{background:#1c2b44;color:#dfe7f3}
+.bios .hdr{background:#0f1a2c;padding:10px 18px;font-weight:700;letter-spacing:1px;display:flex;justify-content:space-between}
+.bios .tabs{display:flex;background:#283c5e}
+.bios .tabs span{padding:8px 20px;color:#a9b9d3}
+.bios .tabs span.on{background:#1c2b44;color:#fff;font-weight:700}
+.bios .body{display:flex}
+.bios .l{flex:1;padding:20px 26px}
+.bios .r{width:280px;border-left:1px solid #3c5378;padding:20px;color:#a9b9d3;font-size:14px;line-height:1.7;min-height:470px}
+.bios .row{display:flex;justify-content:space-between;padding:7px 10px;border-radius:3px}
+.bios .row.click{cursor:pointer}
+.bios .row.click:hover{background:#2f4a75}
+.bios .row .v{color:#ffd76a}
+.bios .sec{color:#7fb2ff;margin:14px 0 6px;font-weight:700}
+.bios .pop{position:absolute;left:300px;top:200px;width:380px;background:#0f1a2c;border:2px solid #7fb2ff;padding:10px}
+.bios .pop div{padding:7px 10px;cursor:pointer}
+.bios .pop div:hover{background:#2f4a75}
+.bios button{background:#2f4a75;color:#fff;border:1px solid #7fb2ff;padding:8px 14px;margin-right:8px;cursor:pointer}
+
+/* setup common */
+.sdlg{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:20}
+.sdlg .d{background:#fff;color:#000;width:460px;border:1px solid #777;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px}
+.sdlg .d .tb{padding:6px 10px;font-size:13px;border-bottom:1px solid #ddd;background:#f3f3f3}
+.sdlg .d .m{padding:18px 18px 8px;line-height:1.5;display:flex;gap:12px}
+.sdlg .d .m .ic{font-size:28px;line-height:1}
+.sdlg .d .b{padding:10px 14px;display:flex;justify-content:flex-end;gap:8px;background:#f0f0f0;border-top:1px solid #ddd}
+.sdlg .d .b button{min-width:84px;padding:5px 12px;border:1px solid #999;background:#e9e9e9;cursor:pointer}
+.sdlg .d .b button.pri{border:2px solid #0078d7}
+.w11dlg .d{border-radius:8px;overflow:hidden;border:0}
+.w11dlg .d .b button{border-radius:4px;background:#fff}
+.w11dlg .d .b button.pri{background:#0067c0;color:#fff;border:1px solid #0067c0}
+
+/* Win10 setup */
+.w10bg{background:radial-gradient(ellipse at 30% 20%,#3a4fb8 0%,#2b2f8f 35%,#3d1f6e 75%,#2a1450 100%)}
+.w10win{position:absolute;left:110px;top:60px;width:740px;height:470px;background:#fff;border:1px solid #4a4a6a;box-shadow:0 10px 40px rgba(0,0,0,.45);color:#000;font-size:14px}
+.w10win .tb{height:30px;display:flex;align-items:center;padding:0 8px;gap:8px;font-size:13px;border-bottom:1px solid #eee}
+.w10win .tb .x{margin-left:auto;width:36px;text-align:center;cursor:pointer;font-size:16px}
+.w10win .tb .x:hover{background:#e81123;color:#fff}
+.w10win .tb .bk{cursor:pointer;font-size:16px;color:#333;padding:0 4px}
+.w10win .ct{position:absolute;top:31px;left:0;right:0;bottom:0;padding:22px 34px}
+.w10win h2{font-weight:400;color:#00388a;font-size:20px;margin:0 0 14px}
+.w10win .nx{position:absolute;right:24px;bottom:18px}
+.w10btn{min-width:86px;padding:5px 14px;border:1px solid #adadad;background:#e1e1e1;cursor:pointer;font-size:14px}
+.w10btn:hover:not(:disabled){border-color:#0078d7;background:#e5f1fb}
+.w10btn:disabled{color:#999;cursor:default}
+.w10win .fld{display:flex;align-items:center;margin:12px 0 0 80px}
+.w10win .fld label{width:220px;text-align:right;padding-right:12px}
+.w10win select,.w10win input[type=text]{font-size:14px;padding:3px;border:1px solid #7a7a7a;width:300px}
+.w10link{color:#0066cc;cursor:pointer;text-decoration:none}
+.w10link:hover{text-decoration:underline}
+.ptable{width:100%;border:1px solid #aaa;height:190px;overflow:auto;background:#fff}
+.ptable table{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th{text-align:left;font-weight:400;color:#333;border-bottom:1px solid #ddd;padding:4px 8px;background:#fafafa;position:sticky;top:0}
+.ptable td{padding:5px 8px;white-space:nowrap;cursor:default}
+.ptable tr.p td:first-child::before{content:"🖴 ";font-size:12px}
+.ptable tr.u td:first-child::before{content:"▭ ";color:#888}
+.ptable tr.sel td{background:#cce8ff}
+.ptable tr:hover td{background:#e5f3ff}
+.ptable tr.sel:hover td{background:#cce8ff}
+.pacts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 34px;margin-top:12px}
+.pacts span{cursor:pointer;color:#0066cc}
+.pacts span.dis{color:#aaa;cursor:default}
+.pwarn{margin-top:8px;font-size:13px;color:#000;display:flex;gap:6px;min-height:20px}
+.newsz{display:flex;align-items:center;gap:8px;margin-top:6px}
+.newsz input{width:110px!important}
+.w10inst ul{list-style:none;padding:0;margin:10px 0 0 6px;font-size:15px;line-height:2}
+.w10inst li.done::before{content:"✓ ";color:#2a8f2a}
+.w10inst li.cur{font-weight:600}
+.w10inst li.todo{color:#888}
+.w10steps{position:absolute;left:0;right:0;bottom:0;height:58px;background:#f0f0f0;border-top:1px solid #ddd;display:flex;align-items:center;padding:0 24px;gap:26px;font-size:13px}
+.w10steps .pb{flex:1;height:8px;background:#ddd}
+.w10steps .pb i{display:block;height:100%;background:#06b025}
+.eula{height:230px;overflow:auto;border:1px solid #aaa;padding:10px;font-size:12px;line-height:1.5;background:#fff}
+.edtable{border:1px solid #aaa;height:230px;overflow:auto}
+.edtable table{width:100%;border-collapse:collapse;font-size:13px}
+.edtable td,.edtable th{padding:4px 10px;text-align:left;font-weight:400}
+.edtable th{border-bottom:1px solid #ddd;background:#fafafa}
+.edtable tr.r{cursor:default}
+.edtable tr.r:hover td{background:#e5f3ff}
+.edtable tr.sel td{background:#cce8ff}
+.typeopt{border:1px solid transparent;padding:12px 14px;margin:8px 0;cursor:pointer}
+.typeopt:hover{border-color:#7eb4ea;background:#e5f3ff}
+.typeopt b{color:#00388a;font-weight:400;font-size:17px}
+.typeopt p{margin:4px 0 0;font-size:13px;color:#333}
+
+/* Win11 setup (24H2 style) */
+.w11bg{background:radial-gradient(ellipse at 70% 60%,#4f8de0 0%,#1d4f9e 40%,#0c2a62 80%)}
+.w11win{position:absolute;left:100px;top:50px;width:760px;height:500px;background:#fff;border-radius:8px;box-shadow:0 16px 50px rgba(0,0,0,.45);color:#1b1b1b;font-size:14px;overflow:hidden}
+.w11win .tb{height:34px;display:flex;align-items:center;padding:0 12px;gap:8px;font-size:12.5px;color:#333}
+.w11win .tb .x{margin-left:auto;width:40px;text-align:center;cursor:pointer;font-size:15px;height:34px;line-height:34px}
+.w11win .tb .x:hover{background:#c42b1c;color:#fff}
+.w11win .ct{position:absolute;top:34px;left:0;right:0;bottom:64px;padding:16px 36px;overflow:auto}
+.w11win h2{font-weight:600;font-size:24px;margin:0 0 6px}
+.w11win .sub{color:#444;margin:0 0 16px;font-size:14px}
+.w11win .ft{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 28px;border-top:1px solid #eee;background:#fafafa}
+.w11win .ft .lft{margin-right:auto;font-size:13px}
+.w11btn{min-width:96px;padding:7px 16px;border:1px solid #d0d0d0;background:#fff;border-radius:4px;cursor:pointer;font-size:14px}
+.w11btn.pri{background:#0067c0;color:#fff;border-color:#0067c0}
+.w11btn:disabled{opacity:.45;cursor:default}
+.w11win select,.w11win input[type=text]{font-size:14px;padding:6px 8px;border:1px solid #c8c8c8;border-bottom:2px solid #868686;border-radius:4px;width:340px}
+.w11win .fl{margin:12px 0}
+.w11win .fl label{display:block;font-size:13px;margin-bottom:4px;color:#333}
+.w11link{color:#0067c0;cursor:pointer}
+.w11link:hover{text-decoration:underline}
+.radio{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}
+.radio p{margin:2px 0 0;color:#555;font-size:13px}
+.w11win .ptable{height:180px;border-radius:4px;border-color:#ddd}
+.w11acts{display:flex;gap:18px;margin:10px 0 0}
+.w11acts span{cursor:pointer;color:#0067c0;font-size:13.5px}
+.w11acts span.dis{color:#aaa;cursor:default}
+.w11prog{height:6px;background:#e5e5e5;border-radius:3px;margin-top:20px;overflow:hidden}
+.w11prog i{display:block;height:100%;background:#0067c0}
+
+/* repair */
+.rep{background:#0a3d91;color:#fff}
+.rep h2{font-weight:300;font-size:30px;position:absolute;left:180px;top:90px;margin:0}
+.rep .opt{position:absolute;left:180px;width:380px;display:flex;gap:14px;align-items:center;padding:10px;cursor:pointer}
+.rep .opt:hover{background:rgba(255,255,255,.12)}
+.rep .opt .i{font-size:26px;width:40px;text-align:center}
+.rep .opt b{font-weight:400;font-size:18px;display:block}
+.rep .opt small{opacity:.8}
+
+/* errors */
+.bsod{background:#0078d7;color:#fff;padding:90px 110px;font-size:18px}
+.bsod .sad{font-size:110px;line-height:1;margin-bottom:20px}
+
+/* OOBE */
+.o11{background:radial-gradient(ellipse at 20% 0%,#25406f 0%,#0e1b38 60%,#0a1226 100%);color:#fff}
+.o11 .card{position:absolute;left:50px;top:40px;width:860px;height:520px;background:#fff;color:#1b1b1b;border-radius:10px;display:flex;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);padding:0}
+.o11 .card .art{width:330px;background:linear-gradient(160deg,#e9f1fb,#d4e4f8);display:flex;align-items:center;justify-content:center;font-size:120px}
+.o11 .card .cnt{flex:1;padding:44px 40px 90px;position:relative;overflow:auto}
+.o11 .card h1{font-size:26px;font-weight:600;margin:0 0 8px;line-height:1.25}
+.o11 .card .sub{color:#444;font-size:14px;margin:0 0 14px;line-height:1.45}
+.o11 .card .btns{position:absolute;right:30px;bottom:26px;display:flex;gap:10px}
+.o11 .card .bl{position:absolute;left:40px;bottom:32px;font-size:13.5px}
+.olist{border:1px solid #ddd;border-radius:6px;max-height:220px;overflow:auto;font-size:14px}
+.olist div{padding:8px 12px;cursor:pointer}
+.olist div:hover{background:#f0f5fb}
+.olist div.sel{background:#d8e8fa;font-weight:600}
+.oinp{font-size:15px;padding:8px 10px;border:1px solid #c8c8c8;border-bottom:2px solid #0067c0;border-radius:4px;width:100%;margin:6px 0}
+.oerr{color:#c42b1c;font-size:13px;min-height:18px}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:14px;gap:10px}
+.tog small{display:block;color:#666;font-size:12px}
+.sw{width:42px;height:22px;border-radius:11px;background:#0067c0;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:24px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.off{background:#fff;border:2px solid #777}
+.sw.off::after{left:3px;top:2px;background:#555}
+.o10{background:#0b2f5c;color:#fff}
+.o10 h1{position:absolute;left:0;right:0;top:70px;text-align:center;font-weight:300;font-size:34px;margin:0}
+.o10 .sub{position:absolute;left:150px;right:150px;top:125px;text-align:center;font-size:15px;opacity:.9;line-height:1.5}
+.o10 .body{position:absolute;left:250px;right:250px;top:180px}
+.o10 .olist{border-color:#4a6c96;background:rgba(255,255,255,.04)}
+.o10 .olist div:hover{background:rgba(255,255,255,.12)}
+.o10 .olist div.sel{background:#1f6fc5}
+.o10 .oinp{background:#fff;color:#000;border-bottom-color:#1f6fc5}
+.o10 .btns{position:absolute;right:40px;bottom:30px;display:flex;gap:12px}
+.o10 .bl{position:absolute;left:40px;bottom:36px;font-size:14px}
+.o10 .w11link{color:#8fc3ff}
+.o10 .tog{border-bottom-color:#2a4f7f}
+.o10 .tog small{color:#b5c7de}
+.o10 .oerr{color:#ff9d93}
+.o10 .cort{position:absolute;left:50%;top:430px;width:46px;height:46px;margin-left:-23px;border-radius:50%;border:5px solid #6fc3ff;box-shadow:0 0 18px #6fc3ff}
+.o10btn{min-width:110px;padding:8px 18px;border:2px solid transparent;background:#1f6fc5;color:#fff;cursor:pointer;font-size:15px}
+.o10btn.sec{background:rgba(255,255,255,.15)}
+.o10btn:disabled{opacity:.4;cursor:default}
+
+/* desktop */
+.desk11{background:radial-gradient(ellipse at 50% 110%,#7fb3ff 0%,#2f6bd1 30%,#163b8a 60%,#0b1f4d 100%)}
+.desk10{background:linear-gradient(115deg,#001a3d 0%,#003a7a 45%,#0a5fc2 52%,#003a7a 60%,#001a3d 100%)}
+.dicon{position:absolute;left:14px;width:80px;text-align:center;color:#fff;font-size:12px;cursor:default;padding:4px;border-radius:3px;text-shadow:0 1px 2px #000}
+.dicon .g{font-size:36px}
+.dicon:hover{background:rgba(255,255,255,.15)}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:6px;padding:0 10px;color:#fff;font-size:12px}
+.desk11 .tbar{background:rgba(230,236,245,.85);color:#111;justify-content:center}
+.desk10 .tbar{background:rgba(16,16,20,.92)}
+.tbar .ti{width:38px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px;border-radius:4px;cursor:pointer}
+.tbar .ti:hover{background:rgba(128,128,128,.25)}
+.tbar .clock{position:absolute;right:14px;text-align:right;font-size:11.5px;line-height:1.3}
+.expl{position:absolute;left:150px;top:60px;width:640px;height:420px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#111;overflow:hidden}
+.desk10 .expl{border-radius:0}
+.expl .tb{height:34px;display:flex;align-items:center;padding:0 10px;background:#f3f3f3;font-size:13px}
+.expl .tb .x{margin-left:auto;cursor:pointer;width:36px;text-align:center}
+.expl .tb .x:hover{background:#c42b1c;color:#fff}
+.expl .bd{padding:14px 18px}
+.expl h4{margin:0 0 10px;font-size:13px;color:#555;font-weight:600}
+.drv{display:inline-flex;gap:10px;width:285px;padding:8px;margin:0 6px 8px 0;border-radius:4px;vertical-align:top}
+.drv:hover{background:#e5f3ff}
+.drv .g{font-size:30px}
+.drv .bar{height:12px;width:190px;background:#e6e6e6;border:1px solid #bcbcbc;margin:3px 0}
+.drv .bar i{display:block;height:100%;background:#26a0da}
+.drv small{color:#666}
+.oldwin .pop{position:absolute;background:#fff;color:#000;border:1px solid #888;box-shadow:0 6px 18px rgba(0,0,0,.4);width:300px;font-size:13px}
+.oldwin .pop .t{background:#b3261e;color:#fff;padding:5px 8px;font-weight:600}
+.oldwin .pop p{margin:0;padding:10px}
+
+/* ---------- animations ---------- */
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes si{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes pi{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.fade-in{animation:fi .4s ease both}
+.slide-in{animation:si .42s cubic-bezier(.2,.8,.2,1) both}
+.pop-in{animation:pi .2s ease-out both}
+.pl{opacity:0;animation:fi .15s ease forwards}
+.blink{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+#screen.crt-on #scrInner{animation:crton .55s ease-out}
+@keyframes crton{0%{transform-origin:center;filter:brightness(3);clip-path:inset(49.6% 0 49.6% 0)}40%{clip-path:inset(49% 0 49% 0);filter:brightness(2)}100%{clip-path:inset(0 0 0 0);filter:none}}
+#screen.crt-off #scrInner{animation:crtoff .38s ease-in forwards}
+@keyframes crtoff{0%{clip-path:inset(0 0 0 0);filter:none}60%{clip-path:inset(49.5% 0 49.5% 0);filter:brightness(3)}100%{clip-path:inset(50% 50% 50% 50%);filter:brightness(4);opacity:0}}
+#monLed{position:absolute;right:22px;bottom:7px;width:6px;height:6px;border-radius:50%;background:#c78a1d;box-shadow:0 0 4px #c78a1d}
+#monLed.on{background:#3aa0ff;box-shadow:0 0 6px #3aa0ff}
+#fan{position:absolute;left:120px;top:84px;width:26px;height:26px;border-radius:50%;border:2px solid #444;background:#111;overflow:hidden}
+#fan i{position:absolute;inset:2px;border-radius:50%;background:conic-gradient(#666 0 40deg,transparent 40deg 90deg,#666 90deg 130deg,transparent 130deg 180deg,#666 180deg 220deg,transparent 220deg 270deg,#666 270deg 310deg,transparent 310deg)}
+#fan.run i{animation:sp var(--fs,.6s) linear infinite}
+#hddLed{position:absolute;right:52px;top:82px;width:8px;height:4px;border-radius:2px;background:#332a10}
+#hddLed.busy{animation:hdd .5s steps(2) infinite}
+@keyframes hdd{0%{background:#ffb300;box-shadow:0 0 5px #ffb300}50%{background:#332a10;box-shadow:none}}
+.hddlbl{position:absolute;right:46px;top:90px;font-size:7px;color:#777}
+.port .stick.plugin{animation:plug .35s cubic-bezier(.3,1.4,.6,1)}
+@keyframes plug{from{transform:rotate(180deg) translateY(22px);opacity:.4}to{transform:rotate(180deg)}}
+.stick.reading .body::after{content:"";position:absolute;right:4px;top:3px;width:4px;height:4px;border-radius:50%;background:#4dff7a;animation:hdd .35s steps(2) infinite}
+#keys button.pressed{transform:translateY(2px);box-shadow:none;background:#ffe9a8}
+#toast{transform:translate(-50%,-12px)}#toast.show{transform:translate(-50%,0);transition:opacity .25s,transform .25s}
+.expl{animation:pi .22s ease-out}
+.wspin{position:relative;width:52px;height:52px}
+.wspin i{position:absolute;inset:0;opacity:0;animation:orbit 5.5s infinite}
+.wspin i::before{content:"";position:absolute;left:50%;top:0;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff}
+.wspin.dark i::before{background:#0067c0}
+.wspin i:nth-child(2){animation-delay:.24s}.wspin i:nth-child(3){animation-delay:.48s}.wspin i:nth-child(4){animation-delay:.72s}.wspin i:nth-child(5){animation-delay:.96s}
+@keyframes orbit{0%{transform:rotate(225deg);opacity:1;animation-timing-function:ease-out}7%{transform:rotate(345deg);animation-timing-function:linear}30%{transform:rotate(455deg);animation-timing-function:ease-in-out}39%{transform:rotate(690deg);animation-timing-function:linear}70%{transform:rotate(815deg);opacity:1;animation-timing-function:ease-out}75%{transform:rotate(945deg);animation-timing-function:ease-out}76%,100%{transform:rotate(945deg);opacity:0}}
+.w11prog i,.w10steps .pb i,.drv .bar i{transition:width .3s linear}
+/* ---------- BIOS v2 ---------- */
+.bios{background:linear-gradient(#1b2a45,#14203a);color:#dfe7f3;font-family:"Segoe UI",system-ui,sans-serif}
+.bios .tabs span{cursor:pointer;transition:background .15s}
+.bios .l{flex:1;padding:12px 18px;height:500px;overflow:auto;font-size:15px}
+.bios .r{width:270px;border-left:1px solid #3c5378;padding:16px;color:#c3d1e6;font-size:13.5px;line-height:1.55;height:500px;display:flex;flex-direction:column}
+.bios .r .help{flex:1}
+.bios .r .legend{border-top:1px solid #3c5378;padding-top:10px;color:#8fa6c8;font-size:12.5px;line-height:1.6}
+.bios .row{display:flex;justify-content:space-between;padding:5px 10px;border-radius:3px;gap:12px}
+.bios .row.it{cursor:pointer}
+.bios .row.it:hover{background:rgba(127,178,255,.12)}
+.bios .row.sel{background:#2f5ea8!important;color:#fff;box-shadow:inset 3px 0 0 #ffd76a}
+.bios .row.dis{color:#6f819e}
+.bios .row .v{color:#ffd76a;white-space:nowrap}
+.bios .row .v.chg{color:#7dffb0}
+.bios .row.inf{color:#b8c6dc}
+.bios .row .v2{color:#fff;white-space:nowrap}
+.bios .sec{color:#7fb2ff;margin:10px 0 4px;font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+.bios .path{color:#ffd76a;font-size:13px;margin-bottom:6px}
+.bios .bwarn{background:#5a2a1a;border:1px solid #c0603a;color:#ffd2c0;padding:6px 10px;font-size:13px;border-radius:3px;margin-bottom:6px}
+.bdlg{position:absolute;left:270px;top:150px;width:420px;background:#0f1a2c;border:2px solid #7fb2ff;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:5}
+.bdlg .bt{background:#2f5ea8;color:#fff;padding:6px 12px;font-weight:700}
+.bdlg .plist{max-height:300px;overflow:auto;padding:6px 0}
+.bdlg .plist div{padding:5px 16px;cursor:pointer}
+.bdlg .plist div.sel{background:#ffd76a;color:#0f1a2c}
+.bdlg .bbtn{display:flex;justify-content:center;gap:20px;padding:0 0 14px}
+.bdlg .bbtn span{padding:4px 22px;border:1px solid #7fb2ff;cursor:pointer}
+.bdlg .bbtn span.sel{background:#ffd76a;color:#0f1a2c}
+.bin{display:block;width:100%;margin-top:10px;padding:6px;background:#1c2b44;border:1px solid #7fb2ff;color:#fff;font-size:15px}
+
+/* ---------- desktop v2 ---------- */
+.dicon.sel{background:rgba(255,255,255,.25);outline:1px solid rgba(255,255,255,.5)}
+#wins{position:absolute;inset:0 0 44px 0;pointer-events:none}
+#dsk .tbar{z-index:99999}
+.win{position:absolute;background:#fff;color:#111;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.5);pointer-events:auto;animation:pi .2s ease-out;overflow:hidden;border:1px solid #888}
+.desk10 .win{border-radius:0;border-color:#1f6fc5}
+.win.blur{box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.win.blur .wt{color:#888}
+.win .wt{height:32px;display:flex;align-items:center;padding-left:12px;background:#f3f3f3;font-size:13px;cursor:move;user-select:none}
+.win .wt span:first-child{flex:1}
+.win .wbtn{width:42px;text-align:center;line-height:32px;cursor:pointer;font-size:12px}
+.win .wbtn:hover{background:#ddd}.win .wbtn.x:hover{background:#c42b1c;color:#fff}
+.pcb{padding:14px 18px}.pcb h4{margin:0 0 10px;font-size:13px;color:#555}
+.tbar .ti.run{box-shadow:inset 0 -3px 0 #888}.tbar .ti.act{box-shadow:inset 0 -3px 0 #0067c0;background:rgba(128,128,128,.2)}
+.desk10 .tbar .ti.act{box-shadow:inset 0 -3px 0 #76b9ed}
+.tbar .ti .wlogo i{background:#0078d4}
+.startm{position:absolute;bottom:52px;background:rgba(243,243,243,.97);color:#111;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:none;z-index:100000;font-size:13px}
+.startm.open{display:block;animation:sup .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes sup{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.startm.s11{left:50%;margin-left:-280px;width:560px;padding:22px 28px 0}
+.startm .ss{width:100%;padding:9px 14px;border-radius:20px;border:1px solid #ccc;font-size:13px;margin-bottom:14px}
+.startm .sh{font-weight:600;margin:8px 0 10px}
+.startm .sg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.startm .sa,.startm .tile{text-align:center;padding:8px 2px;border-radius:6px;cursor:pointer;font-size:12px}
+.startm .sa:hover{background:#e3e3e3}
+.startm .g{font-size:28px;margin-bottom:4px}
+.startm .rec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.startm .rec div{padding:8px;border-radius:6px}.startm .rec small{color:#666}
+.startm .sf{margin:0 -28px;padding:12px 28px;border-top:1px solid #ddd;background:#ebebeb;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 10px 10px}
+.startm .pw{cursor:pointer;font-size:16px;padding:2px 8px;border-radius:4px}.startm .pw:hover{background:#ddd}
+.startm .pmenu{position:absolute;right:20px;bottom:50px;background:#fff;border:1px solid #ccc;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:4px;z-index:3}
+.startm .pmenu div{padding:7px 16px;cursor:pointer;border-radius:4px}.startm .pmenu div:hover{background:#eee}
+.startm.s10{left:0;bottom:44px;width:560px;height:430px;border-radius:0;background:rgba(31,31,36,.97);color:#fff;display:none}
+.startm.s10.open{display:flex}
+.s10l{width:48px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8px}
+.s10l span{height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px}.s10l span:hover{background:rgba(255,255,255,.12)}
+.s10a{width:200px;padding:10px 6px;overflow:auto}.s10a .sl{padding:8px 10px;cursor:pointer}.s10a .sl:hover{background:rgba(255,255,255,.12)}
+.s10t{flex:1;padding:10px}.s10t .tiles{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.s10t .tile{background:#1f6fc5;height:100px;display:flex;flex-direction:column;justify-content:center;border-radius:0}.s10t .tile:hover{outline:2px solid #fff}
+.s10 .pmenu{left:50px;bottom:10px;right:auto;color:#111}
+.np{width:480px;height:300px;border:0;resize:none;padding:10px;font:14px Consolas,monospace;outline:none;display:block}
+.npm{font-size:12.5px;padding:5px 10px;border-bottom:1px solid #eee}
+.setw{display:flex;height:340px;background:#f3f3f3}.setn{width:170px;padding:10px;font-size:13px}.setn div{padding:8px 10px;border-radius:4px}.setn .on{background:#e0e0e0;font-weight:600}
+.setc{flex:1;padding:6px 18px;overflow:auto}.setc h3{font-weight:600;margin:10px 0}.setcard{background:#fff;border-radius:6px;padding:4px 14px}
+.sr{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #eee;font-size:13px}.sr span{color:#555}.sr b{font-weight:600;text-align:right}
+.ms{background:#c6c6c6;padding:8px;user-select:none}
+.mstop{margin-bottom:6px}.mstop select{font-size:12px}
+.mshd{display:flex;justify-content:space-between;align-items:center;border:3px inset #eee;padding:4px 6px;margin-bottom:8px;background:#bdbdbd}
+.lcd{background:#000;color:#ff2a2a;font:bold 22px Consolas,monospace;padding:0 4px;letter-spacing:1px}
+.msface{font-size:20px;width:36px;height:34px;border:3px outset #eee;background:#c6c6c6;cursor:pointer;padding:0}
+.msgrid{display:grid;border:3px inset #eee;width:max-content}
+.mc{width:22px;height:22px;border:3px outset #f5f5f5;background:#c6c6c6;font:bold 13px Arial;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}
+.mc.o{border:1px solid #9a9a9a;background:#d4d4d4;cursor:default}
+.mc.boom{background:#ff4b4b}
+.mc[data-n="1"]{color:#0000ff}.mc[data-n="2"]{color:#007b00}.mc[data-n="3"]{color:#ff0000}.mc[data-n="4"]{color:#00007b}.mc[data-n="5"]{color:#7b0000}.mc[data-n="6"]{color:#007b7b}.mc[data-n="7"]{color:#000}.mc[data-n="8"]{color:#7b7b7b}
+.mc.f{font-size:12px}
+.mshelp,.skhelp{font-size:11.5px;color:#333;margin-top:6px;text-align:center}
+.sk{background:#0b140e;padding:10px;color:#cfe}
+.sk canvas{display:block;border:2px solid #2d5a3a}
+.skhd{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.sk .skhelp{color:#9bb}
+#pwrLed.sleep{animation:slp 2s ease-in-out infinite}@keyframes slp{50%{opacity:.15}}
+@media print{#app,#toast{display:none!important}#overlay{position:static;background:none;padding:0}.panel{max-height:none;box-shadow:none}.panel button{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="ttl">💿 Windows Reformat Simulator <small>ICT 8 · Bootable drive &amp; OS installation</small></div>
+    <div class="sp"></div>
+    <div class="pill" id="pStudent">—</div>
+    <div class="pill">Mode: <b id="pMode">—</b></div>
+    <div class="pill">⏱ <b id="pTime">00:00</b></div>
+    <div class="pill">Mistakes: <b id="pMist">0</b></div>
+    <button id="btnSnd" class="ghost" title="Sound on/off">🔊</button><button id="btnEnd" class="ghost">End attempt</button>
+    <button id="btnSubmit" disabled>Finish &amp; Submit</button>
+  </div>
+  <div id="main">
+    <section id="bench">
+      <div id="monitorWrap">
+        <div id="monitor"><div id="screen"><div id="scrInner"></div></div><div class="brandtag">MONITOR</div><div id="monLed"></div></div>
+      </div>
+      <div id="stand"></div>
+      <div id="desk">
+        <div id="usbTray" title="Bootable USB flash drive">
+          <div id="stickHome"></div>
+          <div id="trayLbl">Bootable USB (Windows installer)<br><small>Drag it to a USB port</small></div>
+        </div>
+        <div id="tower">
+          <div class="lbl" id="caseLbl">SYSTEM UNIT</div>
+          <div class="ports"><div class="port" data-port="1" title="USB port"></div><div class="port" data-port="2" title="USB port"></div></div>
+          <div class="portlbl">USB 3.0 ports</div>
+          <div class="vent"></div><div id="fan"><i></i></div><div id="hddLed" title="Drive activity"></div><div class="hddlbl">HDD</div>
+          <button id="pwr" title="Power button">⏻</button>
+          <div id="pwrLed"></div>
+        </div>
+        <div id="keys">
+          <div class="cap">Keyboard: click a key, or use your real keyboard (arrows, Enter, Esc, F-keys, + / −)</div>
+          <div class="row"><button data-k="Esc">Esc</button><button data-k="F1">F1</button><button data-k="F2">F2</button><button data-k="F8">F8</button><button data-k="F9">F9</button><button data-k="F10">F10</button><button data-k="F11">F11</button><button data-k="F12">F12</button><button data-k="Del">Del</button></div>
+          <div class="row"><button data-k="Left">←</button><button data-k="Up">↑</button><button data-k="Down">↓</button><button data-k="Right">→</button><button data-k="Minus">−</button><button data-k="Plus">+</button><button data-k="Enter" style="min-width:80px">Enter ↵</button><button data-k="Win" title="Windows key">⊞ Win</button></div>
+        </div>
+      </div>
+    </section>
+    <aside id="side">
+      <div class="card" id="hint"></div>
+      <div class="card" id="mission"></div>
+      <div class="card"><h3>Activity log</h3><div id="log"></div></div>
+      <div class="card">
+        <details class="gl"><summary>📖 Technician's glossary</summary>
+          <dl>
+            <dt>Bootable USB</dt><dd>A flash drive that holds the Windows installer, so the PC can start (boot) from it instead of the hard disk.</dd>
+            <dt>BIOS / UEFI</dt><dd>Firmware that starts the PC before Windows. You can change the boot order here.</dd>
+            <dt>Boot Menu</dt><dd>A one-time list of devices to start from. Opened with a key during startup (F12, F11, F9, F8…).</dd>
+            <dt>Partition</dt><dd>A section of a drive that acts like a separate drive (C:, D:…).</dd>
+            <dt>Unallocated space</dt><dd>Part of a drive that has no partition yet. It can't store files until you create one.</dd>
+            <dt>System (EFI) partition</dt><dd>Small partition (about 100 MB) that holds the files needed to start Windows.</dd>
+            <dt>MSR (Reserved)</dt><dd>A tiny hidden partition (16 MB) Windows keeps for disk management.</dd>
+            <dt>Recovery partition</dt><dd>Holds repair tools. The old one is removed in a clean install.</dd>
+            <dt>Primary partition</dt><dd>A normal partition where Windows or your files are stored.</dd>
+            <dt>Delete vs Format</dt><dd><b>Delete</b> removes the partition and turns it into unallocated space. <b>Format</b> keeps the partition but erases its files.</dd>
+            <dt>OOBE</dt><dd>"Out-of-box experience": the setup screens before the first login (region, network, account, privacy).</dd>
+            <dt>Local account</dt><dd>A user account that only exists on this PC (no Microsoft account needed).</dd>
+          </dl>
+          <p class="muted" style="margin:8px 0 2px">Real-world boot menu keys:</p>
+          <table><tr><td>Dell</td><td>F12</td><td>HP</td><td>F9 / Esc</td></tr><tr><td>Lenovo</td><td>F12</td><td>ASUS</td><td>F8</td></tr><tr><td>Acer</td><td>F12</td><td>MSI</td><td>F11</td></tr><tr><td>Gigabyte</td><td>F12</td><td>ASRock</td><td>F11</td></tr></table>
+        </details>
+      </div>
+    </aside>
+  </div>
+</div>
+<div id="overlay"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Windows Reformat Simulator — single file, works offline.
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=mb=>mb>=1024?(mb/1024).toFixed(1)+' GB':mb.toFixed(1)+' MB';
+
+const BRANDS=[
+  {name:'MYKEL',boot:'F12',setup:'F2'},
+  {name:'MYKEL',boot:'F8',setup:'Del'},
+  {name:'MYKEL',boot:'F11',setup:'Del'},
+  {name:'MYKEL',boot:'F9',setup:'F10'}
+];
+const SECQ=["What was your first pet's name?","What's the name of the city where you were born?","What was your childhood nickname?","What's the name of the city where your parents met?","What's the first name of your oldest cousin?","What's the name of the first school you attended?"];
+const REGIONS=["Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Puerto Rico","Qatar","Singapore","United States"];
+const KBDS=["US","United Kingdom","Filipino","Japanese","Canadian Multilingual Standard","US-International"];
+
+let S=null;
+let PID=1;
+function P(kind,sizeMB,freeMB,o={}){return Object.assign({id:PID++,kind,sizeMB,freeMB:freeMB??sizeMB},o);}
+function initDisks(){
+  return [
+    {n:0,sizeMB:488346,parts:[P('system',100,69,{orig:true}),P('msr',16,16,{orig:true}),P('primary',487400,12595,{orig:true,oldOS:true}),P('recovery',830,380,{orig:true})]},
+    {n:1,sizeMB:953869,parts:[P('primary',953869,412004,{label:'BACKUP',backup:true})]}
+  ];
+}
+function newState(info){
+  const disks=initDisks();
+  return {
+    info, ver:info.ver, mode:info.mode, brand:rnd(BRANDS),
+    mission:{winGB:rnd([120,150,180,200,220]),devName:'ICT8-PC-'+String(1+Math.floor(Math.random()*40)).padStart(2,'0'),user:'Student',pass:'Ict8@2026',ssid:'MGCNLCA-ICT-Lab',wifiPass:'learn2026'},
+    on:false, screen:'off', data:{}, timers:[],
+    usb:'desk', bios:clone(BIOS_DEF), bootLegacy:false, challenge:null, bootedFrom:null,
+    diskOS:'old', installStage:0, copying:false, target:null,
+    disks, origIds:disks[0].parts.map(p=>p.id), sel:null,
+    setupIdx:0, sc:{}, oobe:{secq:[]}, flags:{},
+    mistakes:[], mk:{}, log:[], start:Date.now(), precheck:0, verified:false, ended:false
+  };
+}
+
+/* ---------------- timers / screens ---------------- */
+function later(ms,fn){const t=setTimeout(()=>{if(S)fn();},ms);S.timers.push(t);return t;}
+function every(ms,fn){const t=setInterval(()=>{if(S)fn();},ms);S.timers.push(t);return t;}
+function clearTimers(){S.timers.forEach(t=>{clearTimeout(t);clearInterval(t);});S.timers=[];}
+const SCR={};
+function go(name,data={}){clearTimers();S.screen=name;S.data=data;render(true);setHw();}
+const NOANIM=['off','blank','post','bootmenu','bios','biospw','pxe','noboot','ocfail','overtemp','s-install','restartcd'];
+function render(fresh){
+  const root=$('#scrInner');
+  const sc=SCR[S.screen];
+  root.innerHTML=sc.html();
+  if(fresh&&!NOANIM.includes(S.screen)){
+    const t=root.querySelector('.w10win .ct, .w11win .ct, .o11 .cnt');
+    if(t)t.classList.add('slide-in');else if(root.querySelector('.o10'))root.querySelector('.o10').classList.add('slide-in');else if(root.firstElementChild)root.firstElementChild.classList.add('fade-in');
+  }
+  sc.mount&&sc.mount(root);
+  updateSide();
+}
+function scaleScreen(){
+  const wrap=$('#monitorWrap');
+  const w=Math.max(320,Math.min(wrap.clientWidth-30,(wrap.clientHeight-40)*1.6));
+  const sc=w/960;
+  $('#screen').style.width=w+'px';$('#screen').style.height=(600*sc)+'px';
+  $('#scrInner').style.transform=`scale(${sc})`;
+}
+window.addEventListener('resize',scaleScreen);
+
+/* ---------------- logging & mistakes ---------------- */
+function log(msg,cls=''){
+  if(!S)return;
+  const t=elapsed();
+  S.log.push({t,msg,cls});
+  const el=$('#log');const d=document.createElement('div');d.className=cls;d.textContent=`[${t}] ${msg}`;el.prepend(d);
+}
+function mistake(key,text,pts,opts={}){
+  if(opts.once&&S.mk[key])return;
+  S.mk[key]=(S.mk[key]||0)+1;
+  S.mistakes.push({key,text,pts,critical:!!opts.critical});
+  log((opts.critical?'CRITICAL: ':'Mistake: ')+text,'bad');
+  toast((opts.critical?'⛔ ':'⚠️ ')+text,'bad');
+  updateTop();
+}
+function good(msg){log(msg,'good');}
+let toastT;
+function toast(msg,cls=''){const t=$('#toast');t.textContent=msg;t.className='show '+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className=cls,3200);}
+function elapsed(){if(!S)return '00:00';const s=Math.floor(((S.endT||Date.now())-S.start)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+
+/* ---------------- side panel ---------------- */
+function updateTop(){
+  if(!S)return;
+  $('#pStudent').textContent=S.info.name+' · '+S.info.section;
+  $('#pMode').textContent=S.mode==='practice'?'Practice':'Assessment';
+  $('#pMist').textContent=S.mistakes.length;
+  $('#btnSubmit').disabled=!(S.screen==='desktop')||S.ended;
+  $('#btnEnd').textContent=S.ended?'Show result':'End attempt';
+}
+function missionHTML(){
+  const m=S.mission,v=S.ver;
+  const keyLine=S.mode==='practice'
+    ?`This PC (<b>${S.brand.name}</b>): <code>${S.brand.boot}</code> = Boot Menu, <code>${S.brand.setup}</code> = BIOS Setup.`
+    :`Watch the startup screen to find this PC's Boot Menu key.`;
+  return `<h3>🧾 Work order</h3>
+  <p style="margin:0 0 8px;font-size:13px">The customer's PC is slow and full of junk. Do a <b>clean install</b> of <b>Windows ${v} Pro</b>.</p>
+  <ol>
+    <li>Plug in the bootable USB and boot from it. ${keyLine}</li>
+    <li>Install <b>Windows ${v} Pro</b>. The PC has a digital license, so there is <b>no product key</b>.</li>
+    <li><b>Drive 0 (SSD):</b> delete <b>all</b> old partitions. Create a <b>${m.winGB} GB</b> (<code>${m.winGB*1024}</code> MB) partition for Windows, then a <b>Data</b> partition using <b>all</b> the rest.</li>
+    <li><b>Drive 1 (HDD, "BACKUP"): DO NOT TOUCH.</b> It has the customer's files.</li>
+    <li>Setup: region <b>Philippines</b>, keyboard <b>US</b>, Wi-Fi <code>${m.ssid}</code> password <code>${m.wifiPass}</code>${v==='11'?`, device name <code>${m.devName}</code>`:''}.</li>
+    <li>Create a <b>local account</b> (no Microsoft account): user <code>${m.user}</code>, password <code>${m.pass}</code>. Turn <b>off</b> Advertising ID and Tailored experiences.${v==='10'?' Say no to activity history and Cortana.':''}</li>
+    ${S.challenge?'<li style="color:#b3261e"><b>🧩 Challenge:</b> one BIOS setting on this PC is wrong. Find and fix it.</li>':''}
+    <li>Remove the USB, open <b>This PC</b> to check your drives, then click <b>Finish &amp; Submit</b>.</li>
+  </ol>`;
+}
+function updateSide(){
+  if(!S)return;
+  const h=$('#hint');
+  if(S.mode==='practice'){h.className='card';h.innerHTML='<h3>💡 What to do now</h3>'+hint();}
+  else{h.className='card assess';h.innerHTML='<h3>🔒 Assessment mode</h3>No hints. Follow the work order below and use what you learned.';}
+  updateTop();
+}
+
+/* ---------------- hardware: power & USB ---------------- */
+function stickHTML(){return '<span class="stick" id="stick" draggable="true"><span class="body">USB</span><span class="plug"></span></span>';}
+function placeStick(){
+  $$('.port').forEach(p=>p.innerHTML='');$('#stickHome').innerHTML='';
+  if(S&&S.usb==='plugged'){$(`.port[data-port="${S.usbPort||1}"]`).innerHTML=stickHTML();$('#trayLbl').innerHTML='USB is plugged in.<br><small>Click it to unplug.</small>';}
+  else{$('#stickHome').innerHTML=stickHTML();$('#trayLbl').innerHTML='Bootable USB (Windows installer)<br><small>Drag it to a USB port</small>';}
+  const st=$('#stick');
+  st.addEventListener('dragstart',e=>{e.dataTransfer.setData('text','usb');$$('.port').forEach(p=>p.classList.add('hot'));});
+  st.addEventListener('dragend',()=>$$('.port').forEach(p=>p.classList.remove('hot')));
+  st.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(!S||S.ended)return;
+    if(S.usb==='plugged'){unplugUSB();}
+    else{S.usbSel=!S.usbSel;$('#usbTray').classList.toggle('sel',S.usbSel);$$('.port').forEach(p=>p.classList.toggle('hot',S.usbSel));}
+  });
+}
+$$('.port').forEach(p=>{
+  p.addEventListener('dragover',e=>e.preventDefault());
+  p.addEventListener('drop',e=>{e.preventDefault();plugUSB(+p.dataset.port);});
+  p.addEventListener('click',()=>{if(S&&S.usbSel&&S.usb!=='plugged')plugUSB(+p.dataset.port);});
+});
+function plugUSB(port){
+  if(!S||S.ended||S.usb==='plugged')return;
+  S.usb='plugged';S.usbPort=port;S.usbSel=false;$('#usbTray').classList.remove('sel');$$('.port').forEach(p=>p.classList.remove('hot'));
+  placeStick();$('#stick').classList.add('plugin');if(S.on)beep(1800,.05);log('Plugged the USB flash drive into a USB port.');
+  if(!S.flags.pluggedOnce){S.flags.pluggedOnce=true;}
+  if(S.screen==='desktop')refreshPC();
+  updateSide();
+}
+function unplugUSB(){
+  S.usb='desk';placeStick();log('Unplugged the USB flash drive.');
+  if(S.on&&S.bootedFrom==='usb'){
+    if(S.copying){
+      mistake('usbcopy','Removed the USB while Windows was copying files. The installation failed.',5);
+      S.copying=false;S.diskOS='none';
+      go('instfail');return;
+    }
+    const inSetup=SETUPFLOW().includes(S.screen)||S.screen==='loadsetup';
+    if(inSetup&&S.screen!=='restartcd'){
+      mistake('usbsetup','Removed the USB while Windows Setup was still running from it.',3);
+      go('mediamissing');return;
+    }
+  }
+  if(S.screen==='desktop'&&S.installStage>=2){good('USB removed after installation. 👍');refreshPC();}
+  updateSide();
+}
+$('#pwr').addEventListener('click',()=>{
+  if(!S||S.ended)return;
+  if(!S.on){powerOn();return;}
+  modal('Force shut down?','Pressing the power button will turn the PC off immediately. Anything that is running (like an installation) will be interrupted.',[
+    {label:'Cancel'},{label:'Turn off',pri:true,fn:()=>powerOff(true)}]);
+});
+function powerOn(){
+  S.on=true;$('#pwrLed').classList.add('on');setHw();log('Turned on the PC.');
+  const sc=$('#screen');sc.classList.remove('crt-off');void sc.offsetWidth;sc.classList.add('crt-on');
+  boot();
+}
+function powerOff(forced){
+  clearTimers();
+  if(forced){
+    if(S.copying||S.screen==='s-install'){mistake('poweroffinstall','Turned off the PC during the installation. Windows was not installed.',5);S.copying=false;S.diskOS='none';}
+    else if(S.screen==='gettingready'||(S.screen||'').startsWith('o-')){mistake('poweroffoobe','Turned off the PC while Windows was getting ready / in setup.',2,{once:true});}
+  }
+  S.on=false;S.bootedFrom=null;$('#pwrLed').classList.remove('on');log('PC turned off.');
+  const sc=$('#screen');sc.classList.remove('crt-on');void sc.offsetWidth;sc.classList.add('crt-off');
+  later(380,()=>{go('off');setHw();});
+}
+function restart(){clearTimers();log('PC restarting…');S.bootedFrom=null;go('blank');later(900,boot);}
+
+/* ---------------- hardware look: fan, LEDs ---------------- */
+const BUSY=['post','loadsetup','s-install','gettingready','o-updates','o-final','o-wait','pxe'];
+function setHw(){
+  if(!S)return;
+  const fan=$('#fan');const hdd=$('#hddLed');const mon=$('#monLed');
+  fan.classList.toggle('run',S.on);
+  const c=cpuState(S.bios);
+  const base={Silent:1.1,Standard:.7,Performance:.45,'Full Speed':.28}[S.bios.cpuFan]||.7;
+  fan.style.setProperty('--fs',Math.max(.2,base-(c.idle-30)*0.01)+'s');
+  hdd.classList.toggle('busy',S.on&&BUSY.includes(S.screen));
+  mon.classList.toggle('on',S.on);
+  const st=$('#stick');if(st)st.classList.toggle('reading',S.on&&S.bootedFrom==='usb'&&['loadsetup','s-install'].includes(S.screen));
+}
+
+/* ---------------- sound ---------------- */
+let AC=null,SOUND=true;
+function beep(f=1000,d=.12,when=0){
+  if(!SOUND)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}
+}
+
+/* ============================================================
+   BIOS SETTINGS MODEL
+   ============================================================ */
+const BIOS_DEF={lang:'English',fastBoot:'Disabled',bootMode:'UEFI',bootLogo:'Enabled',numlock:'On',secureBoot:'Enabled',sbMode:'Standard',tpm:'Enabled',
+  vtx:'Enabled',ht:'Enabled',cstate:'Auto',speedstep:'Enabled',turbo:'Enabled',sata:'AHCI',hotplug:'Disabled',audio:'Enabled',lan:'Enabled',netstack:'Enabled',
+  legacyUsb:'Enabled',xhci:'Enabled',acLoss:'Power Off',erp:'Disabled',wol:'Disabled',
+  cpuRatio:'Auto',vcore:'Auto',llc:'Auto',pl1:'Auto',xmp:'Disabled',dramFreq:'Auto',dramV:'Auto',spread:'Enabled',
+  cpuFan:'Standard',chaFan:'Standard',fanLow:'200 RPM',supPw:'',bootOrder:['disk','usb','pxe']};
+const OCKEYS=['cpuRatio','vcore','llc','pl1','xmp','dramFreq','dramV'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const RATIOS=['Auto'];for(let r=36;r<=55;r++)RATIOS.push(String(r));
+const VCORES=['Auto'];for(let i=0;i<=16;i++)VCORES.push((1.1+i*0.025).toFixed(3)+' V');
+const DRAMV=['Auto','1.200 V','1.250 V','1.300 V','1.350 V','1.400 V','1.450 V','1.500 V'];
+const DRAMF=['Auto','DDR4-2133','DDR4-2400','DDR4-2666','DDR4-2933','DDR4-3200','DDR4-3600','DDR4-4000'];
+const EN=['Enabled','Disabled'];
+function cpuState(b){
+  const r=b.cpuRatio==='Auto'?49:+b.cpuRatio;
+  const llc=b.llc==='Auto'?0:+b.llc.replace(/\D/g,'');
+  const v=b.vcore==='Auto'?1.25+Math.max(0,r-49)*0.035:parseFloat(b.vcore);
+  const need=(r<=49?1.20:1.20+(r-49)*0.04)-llc*0.005;
+  const load=40+(v-1.1)*110+(r-37)*1.0-({Silent:-4,Standard:0,Performance:3,'Full Speed':6}[b.cpuFan]||0);
+  const idle=28+(v-1.1)*40+(r-37)*0.3;
+  return {r,v,need,stable:v>=need-0.0005,load,idle,ghz:(r/10).toFixed(2)};
+}
+function memState(b){
+  const xmp=b.xmp!=='Disabled';
+  const f=b.dramFreq==='Auto'?(xmp?3200:2666):+b.dramFreq.slice(-4);
+  const v=b.dramV==='Auto'?(xmp?1.35:1.20):parseFloat(b.dramV);
+  const need=f<=2666?1.2:f<=3200?1.35:f<=3600?1.40:9;
+  return {f,v,ok:v>=need-0.0005};
+}
+function resetOC(){OCKEYS.forEach(k=>S.bios[k]=BIOS_DEF[k]);}
+function w11Problems(){
+  const b=S.bios,a=[];
+  if(b.tpm!=='Enabled')a.push('The PC must support TPM 2.0.');
+  if(S.bootLegacy||b.bootMode!=='UEFI'||b.secureBoot!=='Enabled')a.push('The PC must support Secure Boot.');
+  return a;
+}
+
+/* ---------------- boot logic ---------------- */
+function diskBootable(mode){mode=mode||S.bios.bootMode;return mode!=='Legacy'&&(S.diskOS==='old'||S.installStage>=1);}
+function boot(){
+  const c=cpuState(S.bios),m=memState(S.bios);
+  if(c.load>100)return go('overtemp');
+  if(!m.ok)return go('ocfail',{mem:true});
+  if(!c.stable)return go('ocfail',{mem:false});
+  go('post');
+}
+function bootDefault(){
+  for(const d of S.bios.bootOrder){
+    if(d==='usb'&&S.usb==='plugged')return bootUSB(S.bios.bootMode==='Legacy');
+    if(d==='disk'&&diskBootable())return bootDisk();
+  }
+  go('noboot');
+}
+function bootDevice(id){
+  if(id==='usb')return bootUSB(false);
+  if(id==='usbl')return bootUSB(true);
+  if(id==='disk')return diskBootable(id==='disk'&&S.bios.bootMode==='Legacy'?'Legacy':'UEFI')?bootDisk():go('noboot');
+  if(id==='pxe')return go('pxe');
+}
+function bootUSB(legacy){
+  S.bootedFrom='usb';S.bootLegacy=!!legacy;
+  if(S.installStage>=1){mistake('reusb','Booted from the USB installer again after Windows was already installed. Remove the USB or boot from the SSD.',2);}
+  log('Booting from the USB flash drive'+(legacy?' in LEGACY (CSM) mode…':'…'));
+  go('loadsetup');
+}
+function bootDisk(){
+  S.bootedFrom='disk';
+  if(S.installStage===0&&S.diskOS==='old'){mistake('oldwin','The PC started the OLD Windows from the SSD instead of the USB installer.',2,{once:false});go('oldwin');return;}
+  if(S.installStage===1){go('gettingready');return;}
+  if(S.installStage>=2){go('desktop');return;}
+  go('noboot');
+}
+
+/* ---------------- generic in-screen dialog & page modal ---------------- */
+function sdlg(title,msg,buttons,icon='⚠️'){
+  const w11=S.ver==='11';
+  const d=document.createElement('div');d.className='sdlg'+(w11?' w11dlg':'');
+  d.innerHTML=`<div class="d pop-in"><div class="tb">${esc(title)}</div><div class="m"><div class="ic">${icon}</div><div>${msg}</div></div><div class="b"></div></div>`;
+  buttons.forEach(b=>{const bt=document.createElement('button');bt.textContent=b.label;if(b.pri)bt.className='pri';bt.onclick=()=>{d.remove();b.fn&&b.fn();};d.querySelector('.b').appendChild(bt);});
+  $('#scrInner').appendChild(d);
+}
+function modal(title,msg,buttons){
+  const o=$('#overlay');o.className='';
+  o.innerHTML=`<div class="modalbox pop-in"><h2>${title}</h2><div>${msg}</div><div class="btns"></div></div>`;
+  buttons.forEach(b=>{const bt=document.createElement('button');bt.textContent=b.label;if(b.pri)bt.className='pri';bt.onclick=()=>{o.className='hide';o.innerHTML='';b.fn&&b.fn();};o.querySelector('.btns').appendChild(bt);});
+}
+
+/* ---------------- keyboard ---------------- */
+const KEYMAP={F1:'F1',F2:'F2',F8:'F8',F9:'F9',F10:'F10',F11:'F11',F12:'F12',Delete:'Del',Escape:'Esc',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Enter:'Enter',
+  '+':'Plus','=':'Plus','-':'Minus','_':'Minus',PageUp:'Plus',PageDown:'Minus',Tab:'Tab',Meta:'Win',OS:'Win'};
+function flashKey(k){const b=document.querySelector(`#keys button[data-k="${k}"]`);if(b){b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),160);}}
+document.addEventListener('keydown',e=>{
+  if(!S||!S.on||(S.ended&&!S.freePlay))return;
+  if(!$('#overlay').classList.contains('hide'))return;
+  const k=KEYMAP[e.key];if(!k)return;
+  const tag=(e.target.tagName||'').toLowerCase();
+  if((tag==='input'||tag==='select'||tag==='textarea')&&!/^F\d/.test(k))return;
+  const sc=SCR[S.screen];
+  if(k==='Tab'&&!(sc&&sc.key))return;
+  flashKey(k);
+  if(sc&&sc.key){e.preventDefault();sc.key(k);}
+  else if(/^F\d/.test(k)){e.preventDefault();}
+  else if(k==='Enter'){const n=$('#scrInner #sNext');if(n&&!n.disabled){e.preventDefault();n.click();}}
+});
+$$('#keys button').forEach(b=>b.addEventListener('click',()=>{
+  if(!S||!S.on||(S.ended&&!S.freePlay))return;
+  const sc=SCR[S.screen];if(sc&&sc.key)sc.key(b.dataset.k);
+}));
+
+/* ============================================================
+   SCREENS: power, POST, boot menu, BIOS
+   ============================================================ */
+SCR.off={html:()=>'<div class="scr" style="background:#050505"></div>'};
+SCR.blank={html:()=>'<div class="scr" style="background:#000"></div>'};
+const postMsg=()=>`<div class="msg">Press <b>&lt;${S.brand.setup}&gt;</b> to enter SETUP, <b>&lt;${S.brand.boot}&gt;</b> for BOOT MENU</div><div class="bar"><i id="pb"></i></div>`;
+SCR.post={
+  html(){
+    const b=S.bios,c=cpuState(b),m=memState(b);
+    if(b.bootLogo==='Enabled')return `<div class="scr post"><div class="logo fade-in">${esc(S.brand.name)}<small>UEFI FIRMWARE v2.40</small></div>${postMsg()}</div>`;
+    const L=[`${S.brand.name} UEFI Firmware v2.40.1207   (C) 2026`,'',`CPU    : Intel(R) Core(TM) i5-12600K @ ${c.ghz} GHz${c.r>49?'  [OC]':''}`,`Memory : 16384 MB DDR4-${m.f}  OK`,
+      `USB Devices total: 0 Drive, 1 Keyboard, 1 Mouse, ${S.usb==='plugged'?1:0} Mass Storage`,'NVMe   : NVMe SSD 500GB','SATA 1 : HDD 1TB',`Boot   : ${b.bootMode} mode, Secure Boot ${b.bootMode==='UEFI'&&b.secureBoot==='Enabled'?'ON':'OFF'}, TPM ${b.tpm==='Enabled'?'2.0':'OFF'}`];
+    return `<div class="scr post mono" style="padding:30px 34px;font-size:16px;line-height:1.6">${L.map((l,i)=>`<div class="pl" style="animation-delay:${i*0.22}s">${esc(l).replace(/ /g,'&nbsp;')||'&nbsp;'}</div>`).join('')}${postMsg()}</div>`;
+  },
+  mount(){
+    if(S.data.started)return;S.data.started=true;
+    beep();
+    const ms=S.bios.fastBoot==='Enabled'?1700:(S.mode==='practice'?5500:4000);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#pb');if(b){b.style.transitionDuration=ms+'ms';b.style.width='0%';}}));
+    later(ms,bootDefault);
+  },
+  key(k){
+    if(k===S.brand.boot){log(`Pressed ${k}: opened the Boot Menu.`);go('bootmenu',{i:0});}
+    else if(k===S.brand.setup){log(`Pressed ${k}: opening BIOS Setup.`);enterBios();}
+    else log(`Pressed ${k} (nothing happened).`);
+  }
+};
+SCR.ocfail={
+  html:()=>`<div class="scr post mono" style="padding:34px;font-size:17px;line-height:1.6">${S.data.stage
+    ?`<div class="fade-in"><span style="color:#ff6b6b">Overclocking failed!</span> Please enter Setup to re-configure your system.<br><br>${S.data.mem?'Memory training failed: the RAM could not run at the selected speed/voltage.':'The CPU was unstable at the selected ratio/voltage and the system reset itself.'}<br>The firmware restored the default overclocking settings.<br><br>Press &lt;F1&gt; to Run SETUP<br>Press &lt;F2&gt; to load default values and continue</div>`
+    :`<div>${S.data.mem?'Memory training in progress':'Starting system'}<span class="blink">_</span></div>`}</div>`,
+  mount(){if(S.data.started)return;S.data.started=true;
+    later(S.data.mem?3200:2200,()=>{resetOC();S.data.stage=1;beep(700,.25);beep(700,.25,.4);log(S.data.mem?'Memory overclock failed. OC settings were reset.':'CPU overclock was unstable. OC settings were reset.','bad');render();setHw();});},
+  key(k){if(!S.data.stage)return;if(k==='F1')enterBios();else if(k==='F2'){go('post');}}
+};
+SCR.overtemp={
+  html:()=>`<div class="scr post mono" style="padding:34px;font-size:18px;line-height:1.7"><div style="color:#ff6b6b;font-size:24px">CPU Over Temperature Error!</div><br>CPU temperature reached ${Math.round(cpuState(S.bios).load)}°C under load.<br>The system will shut down to protect the processor.<br><br><span style="color:#aaa;font-size:15px">Too much CPU voltage makes the CPU too hot. (Simulator: the overclocking settings were reset, like clearing the CMOS.)</span></div>`,
+  mount(){if(S.data.started)return;S.data.started=true;
+    for(let i=0;i<6;i++)beep(i%2?600:900,.2,i*.25);
+    log('CPU overheated because of too much voltage. The PC shut down.','bad');
+    later(5000,()=>{resetOC();powerOff(false);});}
+};
+function bootItems(){
+  const m=S.bios.bootMode,it=[];
+  it.push({id:'disk',label:m==='Legacy'?'NVMe SSD 500GB':(diskBootable('UEFI')?'Windows Boot Manager (NVMe SSD 500GB)':'UEFI: NVMe SSD 500GB')});
+  if(S.usb==='plugged'){
+    if(m!=='Legacy')it.push({id:'usb',label:'UEFI: USB Flash Drive 32GB, Partition 1'});
+    if(m!=='UEFI')it.push({id:'usbl',label:'USB: Flash Drive 32GB'});
+  }
+  if(S.bios.netstack==='Enabled')it.push({id:'pxe',label:m==='Legacy'?'Realtek PXE B03 D00':'UEFI: PXE IPv4 Realtek PCIe GbE'});
+  it.push({id:'setup',label:'Enter Setup'});
+  return it;
+}
+SCR.bootmenu={
+  html(){const it=bootItems();return `<div class="scr bm mono"><div class="box pop-in"><div class="t">Please select boot device:</div>
+    ${it.map((x,i)=>`<div class="it ${i===S.data.i?'sel':''}" data-i="${i}">${esc(x.label)}</div>`).join('')}</div>
+    <div class="ft">↑ and ↓ to move selection<br>ENTER to select boot device<br>ESC to boot using defaults</div></div>`;},
+  mount(r){r.querySelector('.box').classList.toggle('pop-in',!S.data.moved);r.querySelectorAll('.it').forEach(e=>{e.onclick=()=>{S.data.i=+e.dataset.i;S.data.moved=1;render();};e.ondblclick=()=>this.key('Enter');});},
+  key(k){
+    const it=bootItems();S.data.moved=1;
+    if(k==='Up'){S.data.i=(S.data.i+it.length-1)%it.length;render();}
+    else if(k==='Down'){S.data.i=(S.data.i+1)%it.length;render();}
+    else if(k==='Esc'){bootDefault();}
+    else if(k==='Enter'){
+      const c=it[S.data.i].id;
+      if(c==='usb'||c==='usbl')good('Selected the USB flash drive in the Boot Menu.');
+      if(c==='setup')enterBios();else bootDevice(c);
+    }
+  }
+};
+SCR.pxe={html:()=>`<div class="scr mono" style="background:#000;color:#ccc;padding:30px;font-size:16px;line-height:1.6">>>Checking Media Presence......<br>>>Media Present......<br>>>Start PXE over IPv4.<span class="blink">_</span><br><br><span class="pl" style="animation-delay:1.6s">PXE-E18: Server response timeout.<br>No network boot server found.</span></div>`,
+  mount(){if(S.data.started)return;S.data.started=true;log('Tried to boot from the network (PXE). Nothing there.');later(3200,bootDefault);}};
+SCR.noboot={html:()=>`<div class="scr mono" style="background:#000;color:#ddd;padding:40px;font-size:18px;line-height:1.6">Reboot and Select proper Boot device<br>or Insert Boot Media in selected Boot device and press a key<span class="blink">_</span></div>`,
+  mount(){if(S.data.started)return;S.data.started=true;log('No bootable device found.');},key(){restart();}};
+
+/* ---------------- BIOS password ---------------- */
+function enterBios(){
+  if(S.bios.supPw)return go('biospw',{tries:0});
+  openBios();
+}
+function openBios(){go('bios',{tab:0,stack:[],sel:-1,pop:null,dlg:null,draft:clone(S.bios)});}
+SCR.biospw={
+  html:()=>`<div class="scr bios"><div class="hdr"><span>${esc(S.brand.name)} UEFI SETUP UTILITY</span></div>
+    <div class="bdlg pop-in" style="top:200px"><div class="bt">Enter Password</div><div style="padding:14px">${S.data.tries>=3?'<span style="color:#ff8a80">System Locked! Turn the PC off and on again.</span>':`<input type="password" id="bpw" class="bin"><div style="color:#ff8a80;min-height:20px;font-size:13px">${S.data.tries?'Invalid Password':''}</div>`}</div></div></div>`,
+  mount(r){const i=r.querySelector('#bpw');if(!i)return;i.focus();i.onkeydown=e=>{if(e.key==='Enter'){if(i.value===S.bios.supPw){log('Entered the supervisor password.');openBios();}else{S.data.tries++;beep(400,.3);render();}}else if(e.key==='Escape')restart();};}
+};
+
+/* ---------------- BIOS menu tree ---------------- */
+function biosTabs(){
+  const d=S.data.draft,c=cpuState(d),m=memState(d),cur=cpuState(S.bios);
+  const uefi=d.bootMode==='UEFI';
+  const avail=d.bootOrder.filter(x=>(x!=='usb'||S.usb==='plugged')&&(x!=='pxe'||d.netstack==='Enabled'));
+  const devName=x=>({disk:d.bootMode==='Legacy'?'NVMe SSD 500GB':'Windows Boot Manager (NVMe SSD 500GB)',usb:d.bootMode==='Legacy'?'USB: Flash Drive 32GB':'UEFI: USB Flash Drive 32GB',pxe:d.bootMode==='Legacy'?'Realtek PXE B03 D00':'UEFI: PXE IPv4 Realtek'}[x]);
+  const tempCol=t=>t>95?'#ff6b6b':t>85?'#ffb74d':'#9be89b';
+  return [
+  {n:'Main',items:[
+    {t:'hdr',l:'System Information'},
+    {t:'info',l:'Firmware Version',v:'2.40.1207'},
+    {t:'info',l:'Build Date',v:'11/14/2026'},
+    {t:'info',l:'Processor',v:'Intel Core i5-12600K'},
+    {t:'info',l:'Current CPU Speed',v:cur.ghz+' GHz'},
+    {t:'info',l:'Total Memory',v:'16384 MB (DDR4)'},
+    {t:'info',l:'Memory Frequency',v:memState(S.bios).f+' MHz'},
+    {t:'hdr',l:'Settings'},
+    {t:'opt',k:'lang',l:'System Language',o:['English','Filipino','Español','Français'],h:'Choose the language of this setup program.'},
+    {t:'info',l:'System Date',live:'date'},{t:'info',l:'System Time',live:'time'},
+    {t:'info',l:'Access Level',v:'Administrator'}]},
+  {n:'Advanced',items:[
+    {t:'menu',l:'CPU Configuration',h:'Processor features: virtualization, Hyper-Threading, power saving.',items:[
+      {t:'info',l:'Processor Type',v:'Intel Core i5-12600K'},{t:'info',l:'Cores / Threads',v:d.ht==='Enabled'?'10 / 16':'10 / 10'},
+      {t:'opt',k:'vtx',l:'Intel Virtualization Technology',o:EN,h:'Lets the CPU run virtual machines (VirtualBox, Hyper-V, Android emulators). Usually safe to enable.'},
+      {t:'opt',k:'ht',l:'Hyper-Threading',o:EN,h:'Lets each performance core run 2 threads at once. Disabling it lowers multitasking performance.'},
+      {t:'opt',k:'speedstep',l:'Intel SpeedStep(tm)',o:EN,h:'Lowers CPU speed and voltage when the PC is idle to save power and reduce heat.'},
+      {t:'opt',k:'turbo',l:'Turbo Mode',o:EN,h:'Allows the CPU to automatically run faster than its base speed when needed.'},
+      {t:'opt',k:'cstate',l:'CPU C-States',o:['Auto','Enabled','Disabled'],h:'Deep sleep states for idle CPU cores. Saves power.'}]},
+    {t:'menu',l:'Storage Configuration',h:'SATA controller mode and connected drives.',items:[
+      {t:'opt',k:'sata',l:'SATA Mode Selection',o:['AHCI','Intel RST Premium (RAID)'],h:'AHCI is the normal mode for single drives. RAID/RST mode needs an extra storage driver, otherwise Windows Setup may not see your drives.'},
+      {t:'opt',k:'hotplug',l:'SATA Port 1 Hot Plug',o:EN,h:'Allows connecting/removing the drive while the PC is on.'},
+      {t:'info',l:'M.2 Slot 1 (NVMe)',v:'NVMe SSD 500GB (476.9 GB)'},
+      {t:'info',l:'SATA Port 1',v:'HDD 1TB (931.5 GB)'},{t:'info',l:'SATA Port 2',v:'Empty'}]},
+    {t:'menu',l:'Onboard Devices Configuration',h:'Built-in audio and network.',items:[
+      {t:'opt',k:'audio',l:'HD Audio Controller',o:EN,h:'Built-in sound card.'},
+      {t:'opt',k:'lan',l:'Onboard LAN Controller',o:EN,h:'Built-in wired network port.'},
+      {t:'opt',k:'netstack',l:'Network Stack (PXE Boot)',o:EN,h:'Allows booting from a server on the network (PXE). Shows a "PXE" entry in the boot list.'}]},
+    {t:'menu',l:'USB Configuration',h:'USB controller settings.',items:[
+      {t:'info',l:'USB Devices',v:`1 Keyboard, 1 Mouse, ${S.usb==='plugged'?1:0} Mass Storage`},
+      {t:'opt',k:'legacyUsb',l:'Legacy USB Support',o:['Enabled','Disabled','Auto'],h:'Lets USB keyboards and flash drives work before Windows loads (in BIOS and boot menus).'},
+      {t:'opt',k:'xhci',l:'XHCI Hand-off',o:EN,h:'Passes control of USB 3.0 ports to the operating system.'}]},
+    {t:'menu',l:'Power Management',h:'What the PC does with power.',items:[
+      {t:'opt',k:'acLoss',l:'Restore on AC Power Loss',o:['Power Off','Power On','Last State'],h:'What happens when electricity comes back after a brownout. Useful for servers that must turn on by themselves.'},
+      {t:'opt',k:'erp',l:'ErP Ready',o:['Disabled','Enabled (S4+S5)','Enabled (S5)'],h:'Saves energy when the PC is off by cutting power to USB and LAN.'},
+      {t:'opt',k:'wol',l:'Wake on LAN',o:EN,h:'Lets another computer on the network turn this PC on.'}]},
+    {t:'menu',l:'Trusted Computing',h:'TPM security chip settings.',items:[
+      {t:'opt',k:'tpm',l:'Security Device Support (TPM 2.0 / PTT)',o:EN,h:'TPM stores encryption keys safely. <b>Windows 11 requires TPM 2.0.</b>'},
+      {t:'info',l:'Active TPM Version',v:d.tpm==='Enabled'?'TPM 2.0 (Intel PTT)':'Not active'}]}]},
+  {n:'OC Tweaker',items:[
+    {t:'warn',l:'⚠ Overclocking can make the PC unstable, overheat, or damage parts. Change one setting at a time.'},
+    {t:'info',l:'Target CPU Speed',v:c.ghz+' GHz'+(c.r>49?' (overclocked)':'')},
+    {t:'info',l:'Target DRAM Frequency',v:m.f+' MHz'},
+    {t:'info',l:'Est. CPU Temp under Load',v:`<span style="color:${tempCol(c.load)}">${Math.round(c.load)} °C</span>`},
+    {t:'hdr',l:'CPU'},
+    {t:'opt',k:'cpuRatio',l:'All-Core CPU Ratio',o:RATIOS,h:'CPU speed = ratio × 100 MHz (base clock). Auto = up to 4.9 GHz Turbo. Higher ratios need more voltage.'},
+    {t:'opt',k:'vcore',l:'CPU Core Voltage',o:VCORES,h:'Power fed to the CPU. More voltage = more stable overclock, but MUCH more heat. Above about 1.45 V is dangerous.'},
+    {t:'opt',k:'llc',l:'CPU Load-Line Calibration',o:['Auto','Level 1','Level 2','Level 3','Level 4','Level 5'],h:'Keeps the voltage from dropping when the CPU is busy. Higher levels help a little with stability.'},
+    {t:'opt',k:'pl1',l:'Long Duration Power Limit',o:['Auto','65 W','95 W','125 W','241 W','4095 W (Unlimited)'],h:'How much power (watts) the CPU may use for long periods.'},
+    {t:'hdr',l:'DRAM'},
+    {t:'opt',k:'xmp',l:'Extreme Memory Profile (XMP)',o:['Disabled','Profile 1: DDR4-3200 16-18-18-38 1.35V'],h:'A safe, tested overclock profile stored on the RAM stick by its maker. The easiest way to get full RAM speed.'},
+    {t:'opt',k:'dramFreq',l:'DRAM Frequency',o:DRAMF,h:'RAM speed. Without XMP, speeds above 2666 need more DRAM voltage or memory training fails.'},
+    {t:'opt',k:'dramV',l:'DRAM Voltage',o:DRAMV,h:'Power for the RAM. DDR4 normal is 1.20 V; XMP kits use about 1.35 V.'},
+    {t:'opt',k:'spread',l:'Spread Spectrum',o:EN,h:'Reduces electrical noise. Often disabled by overclockers.'}]},
+  {n:'H/W Monitor',items:[
+    {t:'hdr',l:'Hardware Health'},
+    {t:'info',l:'CPU Temperature',live:'ctemp'},{t:'info',l:'Motherboard Temperature',live:'mtemp'},
+    {t:'info',l:'CPU Fan 1 Speed',live:'cfan'},{t:'info',l:'Chassis Fan 1 Speed',live:'chfan'},
+    {t:'info',l:'CPU Core Voltage',live:'vcore'},{t:'info',l:'+12V',live:'v12'},{t:'info',l:'+5V',live:'v5'},{t:'info',l:'+3.3V',live:'v33'},
+    {t:'hdr',l:'Fan Control'},
+    {t:'opt',k:'cpuFan',l:'CPU Fan 1 Mode',o:['Silent','Standard','Performance','Full Speed'],h:'Faster fans keep the CPU cooler but are louder.'},
+    {t:'opt',k:'chaFan',l:'Chassis Fan 1 Mode',o:['Silent','Standard','Performance','Full Speed'],h:'Case fan speed.'},
+    {t:'opt',k:'fanLow',l:'CPU Fan Speed Low Limit',o:['Ignore','200 RPM','300 RPM','400 RPM','600 RPM'],h:'Shows a "CPU Fan Error" at startup if the fan spins slower than this. Ignore = no warning (not recommended).'}]},
+  {n:'Boot',items:[
+    {t:'hdr',l:'Boot Configuration'},
+    {t:'opt',k:'fastBoot',l:'Fast Boot',o:['Disabled','Enabled'],h:'Skips some startup checks. The startup screen becomes very short, so it is harder to press the Boot Menu key.'},
+    {t:'opt',k:'bootLogo',l:'Full Screen Logo Display',o:EN,h:'Enabled shows the brand logo at startup. Disabled shows the hardware check text (CPU, RAM, drives).'},
+    {t:'opt',k:'numlock',l:'Bootup NumLock State',o:['On','Off'],h:'Whether Num Lock is on when the PC starts.'},
+    {t:'opt',k:'bootMode',l:'Boot Mode Select',o:['UEFI','Legacy + UEFI (CSM)','Legacy'],h:'UEFI is the modern mode and is needed for GPT disks, Secure Boot and Windows 11. Legacy (CSM) is for very old systems.'},
+    {t:'hdr',l:'Boot Option Priorities'},
+    ...avail.map((x,i)=>({t:'boot',i,l:`Boot Option #${i+1}`,v:devName(x),o:avail.map(devName),h:'The PC tries these devices in order. Put the USB first to start the Windows installer automatically.'}))]},
+  {n:'Security',items:[
+    {t:'info',l:'Supervisor Password',v:S.bios.supPw?'Installed':'Not Installed'},
+    {t:'act',l:'Set Supervisor Password',h:'Protects the BIOS with a password. If you forget it, you have to clear the CMOS on the motherboard!',fn:setPassword},
+    {t:'menu',l:'Secure Boot',h:'Protects the startup process from malware.',items:[
+      {t:'info',l:'System Mode',v:'User'},
+      {t:'info',l:'Secure Boot State',v:uefi&&d.secureBoot==='Enabled'?'Active':'Not Active'},
+      {t:'opt',k:'secureBoot',l:'Secure Boot',o:EN,dis:!uefi,h:uefi?'Only lets trusted, signed software start the PC. <b>Windows 11 requires Secure Boot.</b>':'Secure Boot needs Boot Mode = UEFI (it cannot work with Legacy/CSM).'},
+      {t:'opt',k:'sbMode',l:'Secure Boot Mode',o:['Standard','Custom'],dis:!uefi,h:'Standard uses the factory keys. Custom is for experts.'}]}]},
+  {n:'Save & Exit',items:[
+    {t:'act',l:'Save Changes and Exit',h:'Save all changes and restart.',fn:askSave},
+    {t:'act',l:'Discard Changes and Exit',h:'Exit without saving any changes.',fn:askQuit},
+    {t:'act',l:'Discard Changes',h:'Undo changes made in this session.',fn:()=>bdlg('Discard Changes','Discard all changes?',()=>{S.data.draft=clone(S.bios);log('BIOS: discarded changes.');})},
+    {t:'act',l:'Load Optimized Defaults',h:'Reset every setting to the factory default (F9).',fn:askDefaults},
+    {t:'hdr',l:'Boot Override'},
+    ...bootItems().filter(x=>x.id!=='setup').map(x=>({t:'act',l:x.label,h:'Start from this device right now (one time only). Unsaved changes are discarded.',fn:()=>{log('BIOS Boot Override: '+x.label);if(x.id.startsWith('usb'))good('Used Boot Override to start from the USB.');bootDevice(x.id);}}))]}
+  ];
+}
+const SELT=['opt','menu','act','boot'];
+function bItems(){let it=biosTabs()[S.data.tab].items;for(const i of S.data.stack)it=it[i].items;return it;}
+function selectable(x){return SELT.includes(x.t)&&!x.dis;}
+function fixSel(dir=1){const it=bItems();if(S.data.sel<0||!it[S.data.sel]||!selectable(it[S.data.sel])){const i=it.findIndex(selectable);S.data.sel=i;}}
+function moveSel(dir){const it=bItems();let i=S.data.sel;for(let n=0;n<it.length;n++){i=(i+dir+it.length)%it.length;if(selectable(it[i])){S.data.sel=i;return;}}}
+function curVal(x){return x.t==='boot'?x.v:S.data.draft[x.k];}
+function setVal(x,val){
+  const d=S.data.draft;
+  if(x.t==='boot'){
+    const avail=d.bootOrder.filter(z=>(z!=='usb'||S.usb==='plugged')&&(z!=='pxe'||d.netstack==='Enabled'));
+    const want=avail[x.o.indexOf(val)],cur=avail[x.i];
+    const a=d.bootOrder.indexOf(cur),b=d.bootOrder.indexOf(want);[d.bootOrder[a],d.bootOrder[b]]=[d.bootOrder[b],d.bootOrder[a]];
+  }else d[x.k]=val;
+}
+function bdlg(title,msg,yes,opts={}){S.data.dlg={title,msg,yes,sel:0,input:opts.input,no:opts.no};render();const i=$('#bin');if(i)i.focus();}
+function askSave(){bdlg('Save & Exit Setup','Save configuration and exit?',saveBios);}
+function askQuit(){bdlg('Exit Without Saving','Quit without saving?',()=>{log('Left BIOS without saving.');restart();});}
+function askDefaults(){bdlg('Load Optimized Defaults','Load Optimized Defaults?',()=>{const pw=S.data.draft.supPw;S.data.draft=clone(BIOS_DEF);S.data.draft.supPw=pw;log('BIOS: loaded optimized defaults (not saved yet).');});}
+function setPassword(){
+  bdlg('Create New Password','Type a new password (leave empty to remove it):',v=>{
+    if(!v){S.bios.supPw='';S.data.draft.supPw='';log('BIOS supervisor password removed.');return;}
+    later(10,()=>bdlg('Confirm New Password','Type the password again:',v2=>{
+      if(v2!==v){later(10,()=>bdlg('Warning','Passwords do not match.',null));return;}
+      S.bios.supPw=v;S.data.draft.supPw=v;log('BIOS supervisor password set. Don\'t forget it!');
+    },{input:true}));
+  },{input:true});
+}
+function saveBios(){
+  const old=S.bios,d=S.data.draft;
+  const changed=Object.keys(d).filter(k=>JSON.stringify(d[k])!==JSON.stringify(old[k])&&k!=='supPw');
+  S.bios=clone(d);
+  log('BIOS saved'+(changed.length?': changed '+changed.join(', '):' (no changes)')+'.');
+  if(changed.includes('bootOrder')&&S.bios.bootOrder[0]==='usb'&&S.usb==='plugged')good('Set the USB as the first boot device.');
+  if(S.challenge&&challengeFixed())good('Fixed the hidden BIOS problem! 🔧');
+  restart();
+}
+function liveVal(k){
+  const c=cpuState(S.bios),j=(a)=>(Math.random()-.5)*a;
+  const fanBase={Silent:780,Standard:1150,Performance:1550,'Full Speed':2200};
+  const now=new Date();
+  switch(k){
+    case 'date':return now.toLocaleDateString('en-US',{weekday:'short',month:'2-digit',day:'2-digit',year:'numeric'});
+    case 'time':return now.toLocaleTimeString('en-GB');
+    case 'ctemp':{const t=c.idle+j(1.5);return `<span style="color:${t>70?'#ff6b6b':'#9be89b'}">+${t.toFixed(1)} °C</span>`;}
+    case 'mtemp':return '+'+(31+j(.8)).toFixed(1)+' °C';
+    case 'cfan':return Math.round((fanBase[S.bios.cpuFan]||1150)+(c.idle-30)*12+j(30))+' RPM';
+    case 'chfan':return Math.round((fanBase[S.bios.chaFan]||1150)*0.8+j(25))+' RPM';
+    case 'vcore':return '+'+(c.v-0.015+j(0.01)).toFixed(3)+' V';
+    case 'v12':return '+'+(12.096+j(.05)).toFixed(3)+' V';
+    case 'v5':return '+'+(5.040+j(.02)).toFixed(3)+' V';
+    case 'v33':return '+'+(3.344+j(.02)).toFixed(3)+' V';
+  }
+  return '';
+}
+SCR.bios={
+  html(){
+    fixSel();
+    const tabs=biosTabs(),it=bItems(),D=S.data;
+    const cur=it[D.sel];
+    const path=D.stack.length?(()=>{let a=tabs[D.tab].items,n=[];for(const i of D.stack){n.push(a[i].l);a=a[i].items;}return n.join(' › ');})():'';
+    const row=(x,i)=>{
+      const s=i===D.sel?' sel':'';const dis=x.dis?' dis':'';
+      if(x.t==='hdr')return `<div class="sec">${esc(x.l)}</div>`;
+      if(x.t==='warn')return `<div class="bwarn">${x.l}</div>`;
+      if(x.t==='info')return `<div class="row inf"><span>${esc(x.l)}</span><span class="v2" ${x.live?`data-live="${x.live}"`:''}>${x.live?liveVal(x.live):x.v}</span></div>`;
+      if(x.t==='menu')return `<div class="row it${s}" data-i="${i}"><span>▶ ${esc(x.l)}</span><span></span></div>`;
+      if(x.t==='act')return `<div class="row it${s}" data-i="${i}"><span>${esc(x.l)}</span><span></span></div>`;
+      const v=curVal(x);const chg=x.t==='opt'&&JSON.stringify(D.draft[x.k])!==JSON.stringify(S.bios[x.k]);
+      return `<div class="row it${s}${dis}" data-i="${i}"><span>${esc(x.l)}</span><span class="v${chg?' chg':''}">[${esc(x.dis&&x.k==='secureBoot'?'Disabled':v)}]</span></div>`;
+    };
+    let pop='';
+    if(D.pop){pop=`<div class="bdlg pop-in"><div class="bt">${esc(cur.l)}</div><div class="plist">${cur.o.map((o,i)=>`<div class="${i===D.pop.sel?'sel':''}" data-p="${i}">${esc(o)}</div>`).join('')}</div></div>`;}
+    let dlg='';
+    if(D.dlg){const g=D.dlg;dlg=`<div class="bdlg pop-in" style="top:190px"><div class="bt">${esc(g.title)}</div><div style="padding:14px 16px">${esc(g.msg)}${g.input?'<input type="password" id="bin" class="bin">':''}</div>
+      <div class="bbtn">${g.yes?`<span class="${g.sel===0?'sel':''}" data-b="0">${g.input?'OK':'Yes'}</span><span class="${g.sel===1?'sel':''}" data-b="1">${g.input?'Cancel':'No'}</span>`:`<span class="sel" data-b="1">OK</span>`}</div></div>`;}
+    return `<div class="scr bios"><div class="hdr"><span>${esc(S.brand.name)} UEFI SETUP UTILITY</span><span data-live="time">${liveVal('time')}</span></div>
+    <div class="tabs">${tabs.map((t,i)=>`<span class="${i===D.tab?'on':''}" data-t="${i}">${esc(t.n)}</span>`).join('')}</div>
+    <div class="body"><div class="l" id="bl">${path?`<div class="path">${esc(tabs[D.tab].n)} › ${esc(path)}</div>`:''}${it.map(row).join('')}</div>
+    <div class="r"><div class="help">${cur?(cur.h||''):''}</div><div class="legend">→←: Select Screen<br>↑↓: Select Item<br>Enter: Select<br>+/-: Change Option<br>F1: General Help<br>F9: Optimized Defaults<br>F10: Save &amp; Exit<br>ESC: Exit / Back</div></div></div>${pop}${dlg}</div>`;
+  },
+  mount(r){
+    const D=S.data;
+    r.querySelectorAll('.tabs span').forEach(e=>e.onclick=()=>{if(D.pop||D.dlg)return;D.tab=+e.dataset.t;D.stack=[];D.sel=-1;render();});
+    r.querySelectorAll('.row.it').forEach(e=>{e.onclick=()=>{if(D.pop||D.dlg)return;const i=+e.dataset.i;if(!selectable(bItems()[i]))return;D.sel=i;render();};e.ondblclick=()=>{if(!D.pop&&!D.dlg)this.key('Enter');};});
+    r.querySelectorAll('.plist div').forEach(e=>{e.onclick=()=>{D.pop.sel=+e.dataset.p;render();};e.ondblclick=()=>this.key('Enter');});
+    r.querySelectorAll('.bbtn span').forEach(e=>e.onclick=()=>{D.dlg.sel=+e.dataset.b;this.key('Enter');});
+    const inp=r.querySelector('#bin');if(inp){inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();this.key('Enter');}else if(e.key==='Escape'){e.preventDefault();this.key('Esc');}};setTimeout(()=>inp.focus(),0);}
+    const s=r.querySelector('.row.sel');if(s)s.scrollIntoView({block:'nearest'});
+    const ps=r.querySelector('.plist .sel');if(ps)ps.scrollIntoView({block:'nearest'});
+    if(!D.live){D.live=true;every(1000,()=>{$$('#scrInner [data-live]').forEach(e=>e.innerHTML=liveVal(e.dataset.live));});}
+  },
+  key(k){
+    const D=S.data;
+    if(D.dlg){
+      const g=D.dlg;
+      if(k==='Left'||k==='Right'||k==='Tab'){if(g.yes){g.sel=1-g.sel;render();}}
+      else if(k==='Enter'){const v=g.input?($('#bin')||{}).value||'':null;D.dlg=null;const fn=g.sel===0&&g.yes?g.yes:null;render();if(fn)fn(v);}
+      else if(k==='Esc'){D.dlg=null;render();}
+      return;
+    }
+    if(D.pop){
+      const it=bItems(),x=it[D.sel];
+      if(k==='Up'){D.pop.sel=Math.max(0,D.pop.sel-1);render();}
+      else if(k==='Down'){D.pop.sel=Math.min(x.o.length-1,D.pop.sel+1);render();}
+      else if(k==='Enter'){setVal(x,x.o[D.pop.sel]);D.pop=null;beep(1400,.03);render();}
+      else if(k==='Esc'){D.pop=null;render();}
+      return;
+    }
+    const it=bItems(),x=it[D.sel];
+    if(k==='Left'||k==='Right'){const n=biosTabs().length;D.tab=(D.tab+(k==='Left'?-1:1)+n)%n;D.stack=[];D.sel=-1;render();}
+    else if(k==='Up'){moveSel(-1);render();}
+    else if(k==='Down'){moveSel(1);render();}
+    else if(k==='Enter'&&x){
+      if(x.t==='menu'){D.stack.push(D.sel);D.sel=-1;render();}
+      else if(x.t==='act'){x.fn();if(S.screen==='bios')render();}
+      else if(x.t==='opt'||x.t==='boot'){D.pop={sel:Math.max(0,x.o.indexOf(curVal(x)))};render();}
+    }
+    else if((k==='Plus'||k==='Minus')&&x&&(x.t==='opt'||x.t==='boot')){
+      const i=x.o.indexOf(curVal(x));const n=(i+(k==='Plus'?1:-1)+x.o.length)%x.o.length;setVal(x,x.o[n]);render();
+    }
+    else if(k==='Esc'){if(D.stack.length){D.sel=D.stack.pop();render();}else askQuit();}
+    else if(k==='F10')askSave();
+    else if(k==='F9')askDefaults();
+    else if(k==='F1')bdlg('General Help','Arrow keys move around. Enter opens a menu or a list of choices. + and - change a value directly. Esc goes back. F9 loads factory defaults. F10 saves and restarts.',null);
+  }
+};
+
+/* ---------------- hidden BIOS problem (challenge) ---------------- */
+const CHALLENGES={
+  raid:{set:b=>{b.sata='Intel RST Premium (RAID)';},fixed:b=>b.sata==='AHCI',note:'Storage mode is set to RAID, so Windows Setup cannot see the drives.'},
+  tpm:{set:b=>{b.tpm='Disabled';},fixed:b=>b.tpm==='Enabled',note:'The TPM is disabled, so Windows 11 refuses to install.',only:'11'},
+  csm:{set:b=>{b.bootMode='Legacy + UEFI (CSM)';b.secureBoot='Disabled';b.bootOrder=['disk','usb','pxe'];},fixed:b=>b.bootMode==='UEFI'&&(S.ver==='10'||b.secureBoot==='Enabled'),note:'The PC is in Legacy/CSM mode with Secure Boot off.'},
+  fast:{set:b=>{b.fastBoot='Enabled';},fixed:b=>b.fastBoot==='Disabled',note:'Fast Boot is on, so the startup screen is very short.'}
+};
+function challengeFixed(){return S.challenge&&CHALLENGES[S.challenge].fixed(S.bios);}
+
+/* old windows / errors */
+SCR.oldwin={
+  html:()=>`<div class="scr oldwin desk10"><div class="dicon" style="top:14px"><div class="g">🗑️</div>Recycle Bin</div>
+  <div class="pop" style="left:300px;top:90px"><div class="t">⚠ System Warning</div><p>Your PC is running very slowly. Disk usage 100%.</p></div>
+  <div class="pop" style="left:380px;top:200px"><div class="t">⚠ Toolbar Installer</div><p>Install FREE SuperSearch toolbar now!!!</p></div>
+  <div class="pop" style="left:220px;top:300px;width:420px"><div class="t" style="background:#1f6b3a">This is the customer's OLD Windows</div>
+  <p>The PC started from the SSD, not from your USB installer. Restart and use the Boot Menu key (or BIOS boot order) to start from the USB.<br><br><button id="rs" class="w10btn">Restart PC</button></p></div>
+  <div class="tbar"><div class="ti">⊞</div><div class="ti">📁</div><div class="clock">10:42 AM<br>12/11/2026</div></div></div>`,
+  mount(r){r.querySelector('#rs').onclick=restart;}
+};
+SCR.mediamissing={
+  html:()=>setupShell(`<h2 style="margin-top:0">Load driver</h2><p>A media driver your computer needs is missing. This could be a DVD, USB or Hard disk driver. If you have a CD, DVD, or USB flash drive with the driver on it, please insert it now.</p>
+  <p style="color:#555;font-size:13px">(The installer files are on the USB you removed. Plug it back in and restart the PC.)</p>
+  <div class="nx"><button class="w10btn" id="rs">Restart PC</button></div>`,{noBack:true}),
+  mount(r){r.querySelector('#rs').onclick=restart;bindShell(r);}
+};
+SCR.instfail={
+  html:()=>`<div class="scr bsod" style="background:#2b2b2b"><div style="font-size:60px">❌</div><h2 style="font-weight:300">Windows installation failed</h2>
+  <p>Windows cannot install required files. Make sure all files required for installation are available, and restart the installation.<br><br>Error code: 0x8007025D</p>
+  <p style="opacity:.8;font-size:15px">Lesson: never remove the installer USB while Windows is copying files. Plug the USB back in and start the installation again.</p>
+  <button id="rs" class="w10btn">Restart PC</button></div>`,
+  mount(r){r.querySelector('#rs').onclick=restart;}
+};
+
+/* ============================================================
+   WINDOWS SETUP
+   ============================================================ */
+function SETUPFLOW(){return S.ver==='10'
+  ?['w10-lang','w10-now','s-key','s-edition','s-license','w10-type','s-part','s-install']
+  :['w11-lang','w11-kbd','w11-option','s-key','s-edition','s-license','s-part','w11-ready','s-install'];}
+function setupGo(i){S.setupIdx=i;go(SETUPFLOW()[i]);}
+function setupNext(){setupGo(S.setupIdx+1);}
+function setupBack(){if(S.setupIdx>0)setupGo(S.setupIdx-1);}
+function wlogo(sz,gap=4){return `<div class="wlogo" style="width:${sz}px;height:${sz}px;gap:${gap}px"><i></i><i></i><i></i><i></i></div>`;}
+SCR.loadsetup={
+  html:()=>`<div class="scr center ${S.ver==='10'?'w10':''}" style="background:#000;gap:60px">${wlogo(110,6)}<div class="wspin"><i></i><i></i><i></i><i></i><i></i></div></div>`,
+  mount(){later(2200,()=>{S.flags.reachedSetup=true;S.sc={};good('Windows Setup started from the USB.');setupGo(0);});}
+};
+function setupShell(inner,o={}){
+  if(S.ver==='10'){
+    return `<div class="scr w10bg"><div class="w10win"><div class="tb">${S.setupIdx>0&&!o.noBack?'<span class="bk" id="sBack" title="Back">←</span>':''}<span>🪟 Windows Setup</span><span class="x" id="sX">✕</span></div><div class="ct">${inner}</div></div></div>`;
+  }
+  return `<div class="scr w11bg"><div class="w11win"><div class="tb"><span>🪟 Windows 11 Setup</span><span class="x" id="sX">✕</span></div><div class="ct">${inner}</div>
+    <div class="ft">${o.ftLeft?`<span class="lft">${o.ftLeft}</span>`:''}${o.noBack||S.setupIdx===0?'':'<button class="w11btn" id="sBack">Back</button>'}${o.nextLabel===null?'':`<button class="w11btn pri" id="sNext" ${o.nextDis?'disabled':''}>${o.nextLabel||'Next'}</button>`}</div></div></div>`;
+}
+function bindShell(r,onNext){
+  const x=r.querySelector('#sX');if(x)x.onclick=()=>sdlg(S.ver==='10'?'Windows Setup':'Windows 11 Setup','Are you sure you want to cancel Windows installation?',[{label:'Yes',fn:()=>{log('Cancelled Windows Setup.');restart();}},{label:'No',pri:true}],'❓');
+  const b=r.querySelector('#sBack');if(b)b.onclick=setupBack;
+  const n=r.querySelector('#sNext');if(n&&onNext)n.onclick=onNext;
+}
+const selOpts=(arr,sel)=>arr.map(a=>`<option ${a===sel?'selected':''}>${esc(a)}</option>`).join('');
+
+/* --- Win10: language + install now + type --- */
+SCR['w10-lang']={
+  html:()=>setupShell(`<div class="center" style="flex-direction:row;gap:16px;margin:10px 0 18px">${wlogo(46,3)}<span style="font-size:34px;font-weight:300;color:#00388a">Windows 10</span></div>
+    <div class="fld"><label>Language to install:</label><select><option>English (United States)</option></select></div>
+    <div class="fld"><label>Time and currency format:</label><select id="tc">${selOpts(['English (United States)','English (Philippines)','Filipino (Philippines)'],'English (United States)')}</select></div>
+    <div class="fld"><label>Keyboard or input method:</label><select>${selOpts(KBDS,'US')}</select></div>
+    <p style="margin:26px 0 0 80px;font-size:13px">Enter your language and other preferences and click "Next" to continue.</p>
+    <div class="nx"><button class="w10btn" id="sNext">Next</button></div>`),
+  mount(r){bindShell(r,()=>{S.sc.tc=r.querySelector('#tc').value;setupNext();});}
+};
+SCR['w10-now']={
+  html:()=>setupShell(`<div class="center" style="height:330px;gap:30px"><div class="center" style="flex-direction:row;gap:16px">${wlogo(46,3)}<span style="font-size:34px;font-weight:300;color:#00388a">Windows 10</span></div>
+    <button class="w10btn" id="now" style="font-size:18px;padding:10px 30px">Install now</button></div>
+    <div style="position:absolute;left:30px;bottom:20px"><span class="w10link" id="rep">Repair your computer</span></div>`),
+  mount(r){bindShell(r);r.querySelector('#now').onclick=()=>{log('Clicked Install now.');setupNext();};r.querySelector('#rep').onclick=()=>{mistake('repair','Chose "Repair" instead of installing Windows.',1,{once:true});go('repair');};}
+};
+SCR['w10-type']={
+  html:()=>setupShell(`<h2>Which type of installation do you want?</h2>
+    <div class="typeopt" id="up"><b>Upgrade: Install Windows and keep files, settings, and applications</b><p>The files, settings, and applications are moved to Windows with this option. This option is only available when a supported version of Windows is already running on the computer.</p></div>
+    <div class="typeopt" id="cu"><b>Custom: Install Windows only (advanced)</b><p>The files, settings, and applications aren't moved to Windows with this option. If you want to make changes to partitions and drives, start the computer using the installation disc. We recommend backing up your files before you continue.</p></div>`),
+  mount(r){bindShell(r);
+    r.querySelector('#up').onclick=()=>{mistake('upgrade','Chose "Upgrade". A clean install needs "Custom".',1,{once:true});
+      sdlg('Compatibility report','The upgrade option isn\'t available if you start your computer using Windows installation media. If you want to upgrade, remove the installation media and restart. To install a new copy of Windows, choose Custom.',[{label:'Close',pri:true}],'ℹ️');};
+    r.querySelector('#cu').onclick=()=>{S.sc.custom=true;log('Chose Custom: Install Windows only.');setupNext();};
+  }
+};
+/* --- Win11 (24H2-style) language, keyboard, option, ready --- */
+SCR['w11-lang']={
+  html:()=>setupShell(`<h2>Select language settings</h2><p class="sub">&nbsp;</p>
+    <div class="fl"><label>Language to install</label><select><option>English (United States)</option></select></div>
+    <div class="fl"><label>Time and currency format</label><select>${selOpts(['English (United States)','English (Philippines)','Filipino (Philippines)'],'English (United States)')}</select></div>`),
+  mount(r){bindShell(r,setupNext);}
+};
+SCR['w11-kbd']={
+  html:()=>setupShell(`<h2>Select keyboard settings</h2><p class="sub">&nbsp;</p>
+    <div class="fl"><label>Keyboard or input method</label><select>${selOpts(KBDS,'US')}</select></div>`),
+  mount(r){bindShell(r,setupNext);}
+};
+SCR['w11-option']={
+  html:()=>setupShell(`<h2>Select setup option</h2><p class="sub">&nbsp;</p>
+    <label class="radio"><input type="radio" name="op" value="inst" ${S.sc.opt!=='rep'?'checked':''}><div><b>Install Windows 11</b><p>Choose this to install a new copy of Windows 11.</p></div></label>
+    <label class="radio" style="margin-left:26px"><input type="checkbox" id="agree" ${S.sc.agree?'checked':''}><div>I agree everything will be deleted including files, apps, and settings.</div></label>
+    <label class="radio"><input type="radio" name="op" value="rep" ${S.sc.opt==='rep'?'checked':''}><div><b>Repair my PC</b><p>Choose this to troubleshoot or recover your PC.</p></div></label>`,{ftLeft:'<span class="w11link" style="color:#999">Previous version of Setup</span>',nextDis:!S.sc.agree&&S.sc.opt!=='rep'}),
+  mount(r){
+    const n=r.querySelector('#sNext');
+    const upd=()=>{const op=r.querySelector('input[name=op]:checked').value;S.sc.opt=op;S.sc.agree=r.querySelector('#agree').checked;n.disabled=(op==='inst'&&!S.sc.agree);};
+    r.querySelectorAll('input').forEach(i=>i.onchange=upd);
+    bindShell(r,()=>{if(S.sc.opt==='rep'){mistake('repair','Chose "Repair my PC" instead of installing Windows.',1,{once:true});go('repair');}else{log('Chose Install Windows 11.');setupNext();}});
+  }
+};
+SCR['w11-ready']={
+  html(){const t=findPart(S.target);return setupShell(`<h2>Ready to install</h2><p class="sub">Here's a summary of what you've chosen:</p>
+    <ul style="line-height:2"><li>Install ${esc(S.sc.edition||'')}</li><li>Install on ${esc(t?partName(t.d,t.p):'')}</li><li>Keep nothing (clean install)</li></ul>`,{nextLabel:'Install'});},
+  mount(r){bindShell(r,()=>setupNext());}
+};
+
+/* --- shared: product key, edition, license --- */
+SCR['s-key']={
+  html(){
+    const w10=S.ver==='10';
+    const body=w10
+      ?`<h2>Activate Windows</h2><p>If this is the first time you're installing Windows on this PC (or you're installing a different edition), you need to enter a valid Windows product key. If you're reinstalling Windows, select I don't have a product key. Your PC will activate automatically later.</p>
+        <p style="margin-top:20px">The product key looks similar to this: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX</p><input type="text" id="pk" style="width:420px" placeholder="">
+        <div id="pkErr" style="color:#c00;font-size:13px;min-height:18px;margin-top:6px"></div>
+        <div style="position:absolute;left:34px;bottom:22px;font-size:13px"><span class="w10link" id="nokey">I don't have a product key</span></div>
+        <div class="nx"><button class="w10btn" id="sNext">Next</button></div>`
+      :`<h2>Product key</h2><p class="sub">Enter a product key to activate Windows. If you're reinstalling Windows on a PC that was already activated, it will activate automatically later.</p>
+        <div class="fl"><label>Product key</label><input type="text" id="pk" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" style="width:420px"></div>
+        <div id="pkErr" style="color:#c42b1c;font-size:13px;min-height:18px"></div>`;
+    return setupShell(body,{ftLeft:w10?'':'<span class="w11link" id="nokey">I don\'t have a product key</span>'});
+  },
+  mount(r){
+    bindShell(r,()=>{
+      const v=r.querySelector('#pk').value.trim();
+      if(!v){r.querySelector('#pkErr').textContent='Enter a product key, or choose "I don\'t have a product key".';return;}
+      mistake('pk','Typed a product key that does not work. The work order says this PC has a digital license (no key).',1,{once:true});
+      r.querySelector('#pkErr').textContent="This product key didn't work. Check it and try again, or try a different key.";
+    });
+    r.querySelector('#nokey').onclick=()=>{S.sc.nokey=true;log('Chose "I don\'t have a product key" (digital license).');setupNext();};
+  }
+};
+function editions(){const v=S.ver;return ['Home','Home N','Education','Education N','Pro','Pro N','Pro Education','Pro Education N','Pro for Workstations','Pro N for Workstations'].map(e=>`Windows ${v} ${e}`);}
+SCR['s-edition']={
+  html(){
+    const sel=S.data.sel;
+    const rows=editions().map((e,i)=>`<tr class="r ${sel===i?'sel':''}" data-i="${i}"><td>${e}</td><td>x64</td><td>10/14/2026</td></tr>`).join('');
+    const tbl=`<div class="edtable"><table><tr><th>Operating system</th><th>Architecture</th><th>Date modified</th></tr>${rows}</table></div>`;
+    if(S.ver==='10')return setupShell(`<h2>Select the operating system you want to install</h2>${tbl}<div class="nx"><button class="w10btn" id="sNext" ${sel==null?'disabled':''}>Next</button></div>`);
+    return setupShell(`<h2>Select image</h2><p class="sub">Select the edition of Windows 11 you want to install.</p>${tbl}`,{nextDis:sel==null});
+  },
+  mount(r){
+    r.querySelectorAll('tr.r').forEach(t=>t.onclick=()=>{S.data.sel=+t.dataset.i;render();});
+    bindShell(r,()=>{S.sc.edition=editions()[S.data.sel];log('Chose edition: '+S.sc.edition);
+      if(S.ver==='11'){const pr=w11Problems();if(pr.length){mistake('w11req','Tried to install Windows 11 on a PC whose BIOS settings do not meet the requirements (TPM 2.0, Secure Boot, UEFI).',2,{once:true});go('w11cant',{pr});return;}}
+      setupNext();});
+  }
+};
+const EULA=`<b>MICROSOFT SOFTWARE LICENSE TERMS</b><br>WINDOWS OPERATING SYSTEM<br><br>IF YOU LIVE IN (OR ARE A BUSINESS WITH A PRINCIPAL PLACE OF BUSINESS IN) THE UNITED STATES, PLEASE READ THE "BINDING ARBITRATION AND CLASS ACTION WAIVER" SECTION BELOW…<br><br>
+(Simulator note: this is a shortened sample. In real life, a license agreement explains what you are allowed to do with the software. Technicians accept it on behalf of the owner when installing.)<br><br>1. Overview. These terms apply to the Windows software…<br>2. Installation and Use Rights…<br>3. Privacy; Consent to Use of Data…<br>4. Authorized Software and Activation…<br>5. Updates…`;
+SCR['s-license']={
+  html(){
+    if(S.ver==='10')return setupShell(`<h2>Applicable notices and license terms</h2><div class="eula">${EULA}</div>
+      <label style="display:flex;gap:8px;margin-top:12px;align-items:center"><input type="checkbox" id="acc" ${S.sc.acc?'checked':''}> I accept the license terms</label>
+      <div class="nx"><button class="w10btn" id="sNext" ${S.sc.acc?'':'disabled'}>Next</button></div>`);
+    return `<div class="scr w11bg"><div class="w11win"><div class="tb"><span>🪟 Windows 11 Setup</span><span class="x" id="sX">✕</span></div><div class="ct"><h2>Applicable notices and license terms</h2><div class="eula" style="height:280px">${EULA}</div></div>
+      <div class="ft"><button class="w11btn" id="sBack">Back</button><button class="w11btn" id="dec">Decline</button><button class="w11btn pri" id="sNext">Accept</button></div></div></div>`;
+  },
+  mount(r){
+    const a=r.querySelector('#acc');if(a)a.onchange=()=>{S.sc.acc=a.checked;r.querySelector('#sNext').disabled=!a.checked;};
+    const d=r.querySelector('#dec');if(d)d.onclick=()=>sdlg('Windows 11 Setup','You must accept the license terms to install Windows.',[{label:'OK',pri:true}],'ℹ️');
+    bindShell(r,()=>{log('Accepted the license terms.');setupNext();});
+  }
+};
+
+SCR.w11cant={
+  html:()=>setupShell(`<h2>This PC can't run Windows 11</h2><p class="sub">This PC doesn't currently meet Windows 11 system requirements. Here's why:</p>
+    <ul style="line-height:2">${S.data.pr.map(x=>'<li>❌ '+esc(x)+'</li>').join('')}</ul><p class="sub" style="margin-top:20px">These are settings in the BIOS / UEFI firmware.</p>`,{nextLabel:'Restart PC'}),
+  mount(r){bindShell(r,restart);}
+};
+/* --- REPAIR (wrong path) --- */
+SCR.repair={
+  html:()=>`<div class="scr rep"><h2>Choose an option</h2>
+    <div class="opt" style="top:170px" id="c"><div class="i">➜</div><div><b>Continue</b><small>Exit and continue to Windows</small></div></div>
+    <div class="opt" style="top:250px" id="t"><div class="i">🛠</div><div><b>Troubleshoot</b><small>Reset your PC or see advanced options</small></div></div>
+    <div class="opt" style="top:330px" id="o"><div class="i">⏻</div><div><b>Turn off your PC</b></div></div>
+    <p style="position:absolute;left:180px;top:440px;width:600px;opacity:.85;font-size:14px">This is the Windows Recovery Environment. It is used to fix Windows, not to install it. To install Windows, restart and start Setup again.</p></div>`,
+  mount(r){r.querySelector('#c').onclick=restart;r.querySelector('#t').onclick=()=>toast('Troubleshoot tools fix a broken Windows. You need to INSTALL Windows. Choose Continue to restart.');r.querySelector('#o').onclick=()=>powerOff(false);}
+};
+
+/* --- PARTITIONS --- */
+function partName(d,p){
+  if(p.kind==='unalloc')return `Drive ${d.n} Unallocated Space`;
+  const idx=d.parts.filter(x=>x.kind!=='unalloc').indexOf(p)+1;
+  return `Drive ${d.n} Partition ${idx}${p.label?': '+p.label:''}`;
+}
+const PTYPE={system:'System',msr:'MSR (Reserved)',primary:'Primary',recovery:'Recovery',unalloc:''};
+function findPart(id){for(const d of S.disks)for(const p of d.parts)if(p.id===id)return {d,p};return null;}
+function mergeU(d){
+  const out=[];
+  for(const p of d.parts){const l=out[out.length-1];if(l&&l.kind==='unalloc'&&p.kind==='unalloc'){l.sizeMB+=p.sizeMB;l.freeMB=l.sizeMB;}else out.push(p);}
+  d.parts=out;
+}
+function doDelete(d,p){
+  const name=partName(d,p);
+  if(p.backup){S.flags.backupLost=true;mistake('backup',"Deleted the customer's BACKUP partition on Drive 1. Their files are gone!",0,{critical:true});}
+  if(p.oldOS||p.kind==='system')S.diskOS='none';
+  if(S.target===p.id)S.target=null;
+  const u=P('unalloc',p.sizeMB);
+  d.parts[d.parts.indexOf(p)]=u;mergeU(d);S.sel=null;
+  log('Deleted '+name+'.');
+}
+function doFormat(d,p){
+  if(p.backup){S.flags.backupLost=true;mistake('backupf',"Formatted the customer's BACKUP partition on Drive 1. Their files are erased!",0,{critical:true});}
+  if(p.oldOS||p.kind==='system')S.diskOS='none';
+  if(p.oldOS){p.oldOS=false;S.flags.formattedOld=true;}
+  p.freeMB=Math.max(0,p.sizeMB-(p.kind==='primary'?120:31));p.label='';p.backup=false;
+  log('Formatted '+partName(d,p)+'.');
+}
+function doCreate(d,u,size,auto){
+  size=Math.min(Math.max(1,Math.round(size)),u.sizeMB);
+  const i=d.parts.indexOf(u);
+  const needSys=d.n===0&&!d.parts.some(x=>x.kind==='system');
+  const neu=[];
+  let prim;
+  if(needSys&&size>200){
+    neu.push(P('system',100,69),P('msr',16,16));
+    prim=P('primary',size-116,size-116-120,{neu:true});neu.push(prim);
+  }else{prim=P('primary',size,size-120,{neu:true});neu.push(prim);}
+  const rest=u.sizeMB-size;
+  if(rest>=1)neu.push(P('unalloc',rest));
+  d.parts.splice(i,1,...neu);mergeU(d);
+  S.sel=prim.id;
+  log(`Created a new partition (${fmt(prim.sizeMB)}) on Drive ${d.n}${needSys&&size>200?' + System & MSR partitions':''}.`);
+  return prim;
+}
+function partCheck(d,p){
+  if(!p)return {ok:false,warn:''};
+  if(S.bootLegacy)return {ok:false,warn:`Windows cannot be installed to this disk. The selected disk is of the GPT partition style. <span class="w10link" data-det="gpt">(Show details)</span>`};
+  const nm=partName(d,p);
+  if(['system','msr','recovery'].includes(p.kind))return {ok:false,warn:`Windows can't be installed on ${nm.toLowerCase()}. <span class="w10link" data-det="sys">(Show details)</span>`};
+  const min=S.ver==='11'?65536:32768;
+  if(p.sizeMB<min)return {ok:false,warn:`Windows can't be installed on ${nm.toLowerCase()}. <span class="w10link" data-det="small">(Show details)</span>`};
+  return {ok:true,warn:''};
+}
+SCR['s-part']={
+  html(){
+    const w10=S.ver==='10';
+    const vis=S.bios.sata==='AHCI';
+    const rows=!vis?'<tr><td colspan="4" style="color:#777;padding:14px">&nbsp;</td></tr>':S.disks.map(d=>d.parts.map(p=>`<tr class="${p.kind==='unalloc'?'u':'p'} ${S.sel===p.id?'sel':''}" data-id="${p.id}"><td>${esc(partName(d,p))}</td><td>${fmt(p.sizeMB)}</td><td>${fmt(p.freeMB)}</td><td>${PTYPE[p.kind]}</td></tr>`).join('')).join('');
+    const f=vis&&S.sel!=null?findPart(S.sel):null;
+    const isU=f&&f.p.kind==='unalloc';
+    const can={del:f&&!isU,fmt:f&&!isU&&f.p.kind!=='msr',neu:isU,ext:false};
+    const chk=f?partCheck(f.d,f.p):{ok:false,warn:''};
+    const tbl=`<div class="ptable"><table><tr><th style="width:52%">Name</th><th>Total size</th><th>Free space</th><th>Type</th></tr>${rows}</table></div>`;
+    const newBox=S.data.newOpen&&isU?`<div class="newsz">Size: <input type="text" id="nsz" value="${f.p.sizeMB}"> MB <button class="${w10?'w10btn':'w11btn pri'}" id="nApply">Apply</button><button class="${w10?'w10btn':'w11btn'}" id="nCancel">Cancel</button></div>`:'';
+    const warn=`<div class="pwarn">${!vis?'⚠️ We couldn\'t find any drives. To get a storage driver, click Load driver.':chk.warn?'⚠️ '+chk.warn:''}</div>`;
+    if(w10){
+      return setupShell(`<h2>Where do you want to install Windows?</h2>${tbl}
+        <div class="pacts"><span class="${'' }" id="aRef">🔄 Refresh</span><span class="${can.del?'':'dis'}" id="aDel">✖ Delete</span><span class="${can.fmt?'':'dis'}" id="aFmt">🧹 Format</span>
+        <span class="${can.neu?'':'dis'}" id="aNew">✳ New</span><span id="aLoad">💿 Load driver</span><span class="dis">↔ Extend</span></div>
+        ${newBox}${warn}<div class="nx"><button class="w10btn" id="sNext" ${chk.ok?'':'disabled'}>Next</button></div>`);
+    }
+    return setupShell(`<h2 style="font-size:21px">Select location to install Windows 11</h2>${tbl}
+      <div class="w11acts"><span class="${can.neu?'':'dis'}" id="aNew">＋ Create Partition</span><span class="${can.del?'':'dis'}" id="aDel">🗑 Delete Partition</span><span class="${can.fmt?'':'dis'}" id="aFmt">🧹 Format</span><span id="aLoad">Load driver</span><span id="aRef">Refresh</span></div>
+      ${newBox}${warn}`,{nextDis:!chk.ok});
+  },
+  mount(r){
+    r.querySelectorAll('.ptable tr[data-id]').forEach(t=>t.onclick=()=>{S.sel=+t.dataset.id;S.data.newOpen=false;render();});
+    const f=S.bios.sata==='AHCI'&&S.sel!=null?findPart(S.sel):null;
+    const on=(id,fn)=>{const e=r.querySelector('#'+id);if(e&&!e.classList.contains('dis'))e.onclick=fn;};
+    on('aRef',()=>render());
+    on('aLoad',()=>sdlg('Load driver','No signed device drivers were found. Make sure that the installation media contains the correct drivers, and then click OK.<br><br><small>(You don\'t need extra drivers for this PC.)</small>',[{label:'OK',pri:true}],'ℹ️'));
+    on('aDel',()=>{
+      const warnTxt=['system','recovery','msr'].includes(f.p.kind)
+        ?'This partition might contain recovery files, system files, or important software from your computer manufacturer. If you delete this partition, any data stored on it will be lost.'
+        :'If you delete this partition, any data stored on it will be lost.';
+      sdlg(S.ver==='10'?'Windows Setup':'Delete partition',warnTxt,[{label:'OK',pri:true,fn:()=>{doDelete(f.d,f.p);render();}},{label:'Cancel'}]);
+    });
+    on('aFmt',()=>sdlg(S.ver==='10'?'Windows Setup':'Format','This partition might contain important files or applications. If you format this partition, any data stored on it will be lost.',[{label:'OK',pri:true,fn:()=>{doFormat(f.d,f.p);render();}},{label:'Cancel'}]));
+    on('aNew',()=>{S.data.newOpen=true;render();const i=$('#nsz');if(i){i.focus();i.select();}});
+    const ap=r.querySelector('#nApply');
+    if(ap){
+      r.querySelector('#nCancel').onclick=()=>{S.data.newOpen=false;render();};
+      ap.onclick=()=>{
+        let v=parseInt(r.querySelector('#nsz').value.replace(/[^0-9]/g,''),10);
+        if(!v||v<1){sdlg('Windows Setup','Type a size in MB (numbers only).',[{label:'OK',pri:true}]);return;}
+        const create=()=>{doCreate(f.d,f.p,v);S.data.newOpen=false;render();};
+        if(f.d.n===0&&!f.d.parts.some(x=>x.kind==='system')&&v>200){
+          sdlg('Windows Setup','To ensure that all Windows features work correctly, Windows might create additional partitions for system files.',[{label:'OK',pri:true,fn:create},{label:'Cancel'}],'ℹ️');
+        }else create();
+      };
+    }
+    r.querySelectorAll('[data-det]').forEach(e=>e.onclick=()=>{
+      const t=e.dataset.det==='gpt'?'This PC was started from the USB in <b>Legacy (CSM)</b> mode, but this disk uses the <b>GPT</b> partition style, which needs <b>UEFI</b> mode. Restart and start the USB in UEFI mode (choose the <b>UEFI:</b> USB entry, or set Boot Mode to UEFI in BIOS).'
+        :e.dataset.det==='sys'?'This partition is reserved for the system (boot files, disk management, or recovery). Windows must be installed on a <b>Primary</b> partition or on unallocated space.'
+        :`This partition is too small. Windows ${S.ver} needs at least ${S.ver==='11'?'64':'32'} GB.`;
+      sdlg('Windows Setup',t,[{label:'OK',pri:true}],'ℹ️');
+    });
+    bindShell(r,()=>partNext(f));
+  }
+};
+function partNext(f){
+  if(!f)return;
+  const proceed=(p)=>{S.target=p.id;log('Selected '+partName(findPart(p.id).d,p)+' for Windows.');setupNext();};
+  if(f.p.kind==='unalloc'){
+    if(S.mode==='practice'&&f.d.n===0){toast('Your work order says to CREATE the partitions yourself (exact size), not to install on unallocated space. Select the unallocated space and click New / Create Partition.','bad');return;}
+    S.flags.autoPart=true;
+    const p=doCreate(f.d,f.p,f.p.sizeMB,true);return proceed(p);
+  }
+  if(f.d.n===1){
+    if(S.mode==='practice'){toast('Careful! Drive 1 is the customer\'s BACKUP drive. Windows goes on Drive 0 (SSD).','bad');return;}
+    mistake('wrongdrive','Installed Windows on Drive 1 (the customer\'s backup drive) instead of the SSD.',0,{critical:true});
+    S.flags.backupLost=S.flags.backupLost||!!f.p.backup;
+  }
+  if(f.p.oldOS){
+    sdlg('Windows Setup','The partition you selected might contain files from a previous Windows installation. If it does, these files and folders will be moved to a folder named Windows.old. You will be able to access the information in Windows.old, but you will not be able to use your previous version of Windows.',[
+      {label:'OK',pri:true,fn:()=>{S.flags.windowsOld=true;mistake('winold','Installed over the old Windows partition (Windows.old) instead of deleting it first. That is not a clean install.',3,{once:true});proceed(f.p);}},{label:'Cancel'}],'ℹ️');
+    return;
+  }
+  proceed(f.p);
+}
+
+/* --- INSTALLING --- */
+const W10PH=['Copying Windows files','Getting files ready for installation','Installing features','Installing updates','Finishing up'];
+SCR['s-install']={
+  html(){
+    const pct=S.data.pct||0;
+    if(S.ver==='10'){
+      const ph=Math.min(4,Math.floor(pct/20)),sub=Math.floor((pct%20)*5);
+      return `<div class="scr w10bg"><div class="w10win"><div class="tb"><span>🪟 Windows Setup</span></div><div class="ct w10inst"><h2>Installing Windows</h2>
+        <div>Status</div><ul>${W10PH.map((t,i)=>`<li class="${i<ph?'done':i===ph?'cur':'todo'}">${t}${i===ph&&i>0&&i<4?` (${sub}%)`:''}</li>`).join('')}</ul>
+        <p style="margin-top:24px;font-size:13px">Your computer will restart several times. This might take a while.</p>
+        <div class="w10steps"><span>1 Collecting information</span><span><b>2 Installing Windows</b></span><div class="pb"><i style="width:${pct}%"></i></div></div></div></div></div>`;
+    }
+    return `<div class="scr w11bg"><div class="w11win"><div class="tb"><span>🪟 Windows 11 Setup</span></div><div class="ct"><h2>Installing Windows 11</h2>
+      <p class="sub" style="font-size:18px;margin-top:20px">${Math.floor(pct)}% complete</p><div class="w11prog"><i style="width:${pct}%"></i></div>
+      <p class="sub" style="margin-top:24px">Your PC will restart several times. This might take a while.</p></div><div class="ft"></div></div></div>`;
+  },
+  mount(){
+    if(S.data.started)return;
+    S.data.started=true;S.data.pct=0;S.copying=true;S.installStage=0;log('Installation started.');
+    every(300,()=>{
+      S.data.pct=Math.min(100,S.data.pct+(S.data.pct<40?0.9:1.6)*(cpuState(S.bios).r/49));
+      if(S.data.pct>=100){clearTimers();installDone();return;}
+      render();
+    });
+  }
+};
+function installDone(){
+  S.copying=false;S.installStage=1;S.diskOS='new';
+  const t=findPart(S.target);if(t){t.p.newOS=true;t.p.oldOS=false;t.p.freeMB=Math.max(0,t.p.sizeMB-22000);}
+  good('Windows files were installed. First restart is next.');
+  go('restartcd',{n:10});
+}
+SCR.restartcd={
+  html:()=>setupShell(S.ver==='10'
+    ?`<h2>Windows needs to restart to continue</h2><p>Restarting in ${S.data.n} seconds</p><div style="height:8px;background:#ddd;width:420px;margin-top:14px"><i style="display:block;height:100%;background:#06b025;width:${(10-S.data.n)*10}%"></i></div><div class="nx"><button class="w10btn" id="rn">Restart now</button></div>`
+    :`<h2>Windows needs to restart to continue</h2><p class="sub">Restarting in ${S.data.n} seconds</p><div class="w11prog"><i style="width:${(10-S.data.n)*10}%"></i></div><p class="sub" style="margin-top:20px"><button class="w11btn pri" id="rn">Restart now</button></p>`,{noBack:true,nextLabel:null}),
+  mount(r){r.querySelector('#rn').onclick=restart;const x=r.querySelector('#sX');if(x)x.remove();
+    if(S.data.started)return;S.data.started=true;
+    every(1000,()=>{S.data.n--;if(S.data.n<=0)restart();else render();});}
+};
+
+/* ============================================================
+   FIRST BOOT + OOBE
+   ============================================================ */
+SCR.gettingready={
+  html:()=>`<div class="scr center ${S.ver==='10'?'w10':''}" style="background:#000;color:#fff;gap:40px">${wlogo(110,6)}<div class="wspin"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:18px" id="gr">${S.data.msg||'Getting devices ready 0%'}</div></div>`,
+  mount(){
+    let p=0;
+    every(120,()=>{p+=2;const g=$('#gr');if(g)g.textContent=p<100?`Getting devices ready ${p}%`:'Getting ready';if(p>=110){clearTimers();oobeStart();}});
+  }
+};
+function oobeFlow(){
+  return S.ver==='11'
+    ?['o-region','o-kbd','o-kbd2','o-net','o-updates','o-eula','o-name','o-setupfor','o-msa','o-local','o-pw','o-pw2','o-secq','o-privacy','o-final']
+    :['o-region','o-kbd','o-kbd2','o-net','o-eula','o-setupfor','o-msa','o-limited','o-local','o-pw','o-pw2','o-secq','o-activity','o-privacy','o-cortana','o-final'];
+}
+function oobeStart(){S.oobe={secq:[],priv:null};S.flags.oobeStarted=true;good('Windows started from the SSD. OOBE (first setup) begins.');go('o-region');}
+function oobeNext(from){const f=oobeFlow();go(f[f.indexOf(from)+1]);}
+function oobe({icon,title,sub='',body='',buttons=[],left=''}){
+  if(S.ver==='11'){
+    return `<div class="scr o11"><div class="card"><div class="art">${icon}</div><div class="cnt"><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}${body}
+      ${left?`<div class="bl">${left}</div>`:''}<div class="btns">${buttons.map(b=>`<button class="w11btn ${b.pri?'pri':''}" id="${b.id}" ${b.dis?'disabled':''}>${b.label}</button>`).join('')}</div></div></div></div>`;
+  }
+  return `<div class="scr o10"><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}<div class="body">${body}</div>
+    ${left?`<div class="bl">${left}</div>`:''}<div class="btns">${buttons.map(b=>`<button class="o10btn ${b.pri?'':'sec'}" id="${b.id}" ${b.dis?'disabled':''}>${b.label}</button>`).join('')}</div></div>`;
+}
+function listPick(r,key,cb){r.querySelectorAll('.olist div').forEach(d=>d.onclick=()=>{S.data[key]=d.dataset.v;cb&&cb();render();});}
+const lst=(arr,sel)=>`<div class="olist">${arr.map(a=>`<div data-v="${esc(a)}" class="${a===sel?'sel':''}">${esc(a)}</div>`).join('')}</div>`;
+
+SCR['o-region']={
+  html:()=>oobe({icon:'🌏',title:S.ver==='11'?'Is this the right country or region?':"Let's start with region. Is this right?",body:lst(REGIONS,S.data.v??'United States'),buttons:[{id:'y',label:'Yes',pri:true}]}),
+  mount(r){
+    if(S.data.v==null)S.data.v='United States';
+    listPick(r,'v');
+    r.querySelector('.olist .sel')?.scrollIntoView({block:'center'});
+    r.querySelector('#y').onclick=()=>{S.oobe.region=S.data.v;log('Region: '+S.data.v);oobeNext('o-region');};
+  }
+};
+SCR['o-kbd']={
+  html:()=>oobe({icon:'⌨️',title:'Is this the right keyboard layout or input method?',body:lst(KBDS,S.data.v??'US'),buttons:[{id:'y',label:'Yes',pri:true}]}),
+  mount(r){if(S.data.v==null)S.data.v='US';listPick(r,'v');r.querySelector('#y').onclick=()=>{S.oobe.kbd=S.data.v;log('Keyboard: '+S.data.v);oobeNext('o-kbd');};}
+};
+SCR['o-kbd2']={
+  html:()=>oobe({icon:'⌨️',title:'Want to add a second keyboard layout?',buttons:[{id:'a',label:'Add layout'},{id:'s',label:'Skip',pri:true}]}),
+  mount(r){r.querySelector('#s').onclick=()=>oobeNext('o-kbd2');r.querySelector('#a').onclick=()=>toast('Not needed for this job. Click Skip.');}
+};
+const NETS=()=>[{n:S.mission.ssid,sec:true,sig:'▂▄▆█'},{n:'MGCNLCA-Guest',sec:true,sig:'▂▄▆_'},{n:'PLDTHOMEFIBR8a2c1',sec:true,sig:'▂▄__'},{n:'Globe_LTE_MiFi',sec:true,sig:'▂___'}];
+SCR['o-net']={
+  html(){
+    const d=S.data;
+    const items=NETS().map(n=>{
+      const open=d.open===n.n;
+      return `<div data-v="${esc(n.n)}" class="${open?'sel':''}" style="cursor:pointer">📶 <b>${esc(n.n)}</b> <small style="opacity:.7">${n.sig} ${S.oobe.wifi===n.n?'· Connected, secured':'· Secured'}</small>
+        ${open&&S.oobe.wifi!==n.n?`<div style="padding:8px 0 0;cursor:default" class="np">Enter the network security key<input class="oinp" id="wp" type="password" placeholder="Network security key"><div class="oerr" id="we"></div><button class="${S.ver==='11'?'w11btn pri':'o10btn'}" id="wc">Connect</button></div>`:''}</div>`;}).join('');
+    return oobe({icon:'📶',title:S.ver==='11'?"Let's connect you to a network":"Let's get you connected",sub:'You\'ll need an internet connection to continue setting up your device.',body:`<div class="olist" style="max-height:300px">${items}</div>`,
+      buttons:[{id:'n',label:'Next',pri:true,dis:!S.oobe.wifi}]});
+  },
+  mount(r){
+    r.querySelectorAll('.olist > div').forEach(el=>el.onclick=(e)=>{if(e.target.closest('.np'))return;S.data.open=el.dataset.v;render();const w=$('#wp');if(w)w.focus();});
+    const c=r.querySelector('#wc');
+    if(c){const conn=()=>{
+      const pw=r.querySelector('#wp').value;
+      if(S.data.open===S.mission.ssid&&pw===S.mission.wifiPass){S.oobe.wifi=S.data.open;good('Connected to Wi-Fi '+S.data.open+'.');render();}
+      else if(S.data.open!==S.mission.ssid){r.querySelector('#we').textContent="Can't connect to this network. (Hint: use the network in your work order.)";log('Tried to join '+S.data.open+' (wrong network).');}
+      else{r.querySelector('#we').textContent='The network security key isn\'t correct. Please try again.';log('Wrong Wi-Fi password.');}
+    };c.onclick=conn;r.querySelector('#wp').onkeydown=e=>{if(e.key==='Enter')conn();};}
+    r.querySelector('#n').onclick=()=>{if(S.oobe.wifi)oobeNext('o-net');};
+  }
+};
+SCR['o-updates']={html:()=>oobe({icon:'🔄',title:'Checking for updates.',sub:'This might take a few minutes.',body:'<div class="wspin dark" style="margin-top:30px"><i></i><i></i><i></i><i></i><i></i></div>'}),mount(){later(2600,()=>oobeNext('o-updates'));}};
+SCR['o-eula']={
+  html:()=>oobe({icon:'📄',title:S.ver==='11'?'Please review the License Agreement':'Please review the license agreement',body:`<div class="eula" style="height:240px;color:#111">${EULA}</div>`,buttons:[{id:'d',label:'Decline'},{id:'a',label:'Accept',pri:true}]}),
+  mount(r){r.querySelector('#a').onclick=()=>{log('Accepted the license agreement.');oobeNext('o-eula');};r.querySelector('#d').onclick=()=>toast('You need to accept the license to use Windows.');}
+};
+function devNameErr(v){
+  if(!v)return 'Enter a name.';
+  if(v.length>15)return "Your device name can't be more than 15 characters.";
+  if(/\s/.test(v))return "Your device name can't contain spaces.";
+  if(/[^A-Za-z0-9-]/.test(v))return 'Use only letters, numbers, and hyphens.';
+  if(/^[0-9]+$/.test(v))return "Your device name can't contain only numbers.";
+  return '';
+}
+SCR['o-name']={
+  html:()=>oobe({icon:'🖥️',title:"Let's name your device",sub:'Make it unique so it\'s easier to identify when connecting from other devices. Your device will restart after you name it.',
+    body:`<input class="oinp" id="dn" maxlength="30" value="${esc(S.data.v||'')}"><div class="oerr" id="de"></div><small style="color:#666">No more than 15 characters. Letters, numbers, and hyphens only.</small>`,
+    buttons:[{id:'sk',label:'Skip for now'},{id:'n',label:'Next',pri:true}]}),
+  mount(r){
+    const i=r.querySelector('#dn');i.focus();
+    const go2=()=>{const v=i.value.trim();const e=devNameErr(v);if(e){r.querySelector('#de').textContent=e;return;}S.oobe.devName=v;log('Device name: '+v);go('o-wait',{next:'o-setupfor',msg:'Restarting to apply the device name…'});};
+    r.querySelector('#n').onclick=go2;i.onkeydown=e=>{if(e.key==='Enter')go2();};
+    r.querySelector('#sk').onclick=()=>{S.oobe.devName='';log('Skipped device name.');go('o-setupfor');};
+  }
+};
+SCR['o-wait']={html:()=>`<div class="scr center" style="background:${S.ver==='11'?'#0e1b38':'#0b2f5c'};color:#fff;gap:24px"><div class="wspin"><i></i><i></i><i></i><i></i><i></i></div><div>${esc(S.data.msg||'Just a moment…')}</div></div>`,mount(){later(2200,()=>go(S.data.next));}};
+SCR['o-setupfor']={
+  html(){const w11=S.ver==='11';const opts=w11?['Set up for personal use','Set up for work or school']:['Set up for personal use','Set up for an organization'];
+    return oobe({icon:'🧭',title:'How would you like to set up this device?',body:lst(opts,S.data.v),buttons:[{id:'n',label:'Next',pri:true,dis:!S.data.v}]});},
+  mount(r){listPick(r,'v');r.querySelector('#n').onclick=()=>{S.oobe.setupFor=S.data.v;log(S.data.v+'.');go('o-msa',{org:!/personal/i.test(S.data.v)});};}
+};
+SCR['o-msa']={
+  html(){
+    const w11=S.ver==='11',org=S.data.org;
+    const left=w11
+      ?'<span class="w11link" id="so">Sign-in options</span>'
+      :(org?'<span class="w11link" id="dj">Domain join instead</span>':'<span class="w11link" id="off">Offline account</span>');
+    return oobe({icon:'👤',title:org?"Let's set things up for your work or school":'Sign in with Microsoft',sub:org?"You'll use this info to sign in to your devices.":'Sign in with your Microsoft account to access your apps and services.',
+      body:`<input class="oinp" id="em" placeholder="${org?'someone@example.com':'Email, phone, or Skype'}">`,left,buttons:[{id:'bk',label:'Back'},{id:'n',label:'Next',pri:true}]});
+  },
+  mount(r){
+    r.querySelector('#bk').onclick=()=>go('o-setupfor');
+    r.querySelector('#n').onclick=()=>sdlg('Simulator','Microsoft and school accounts can\'t be used in this offline simulator, and your work order asks for a <b>local account</b>. Look for the option that lets you create a local account instead.',[{label:'OK',pri:true}],'ℹ️');
+    const so=r.querySelector('#so');
+    if(so)so.onclick=()=>{
+      const opts=S.data.org?['Sign in with a security key','Domain join instead']:['Sign in with a security key','Forgot my username'];
+      const box=document.createElement('div');box.className='sdlg w11dlg';
+      box.innerHTML=`<div class="d"><div class="tb">Sign-in options</div><div style="padding:6px 0">${opts.map(o=>`<div class="opt1" style="padding:12px 18px;cursor:pointer;border-bottom:1px solid #eee">${o==='Domain join instead'?'🏢':o==='Forgot my username'?'❓':'🔑'} ${o}</div>`).join('')}</div><div class="b"><button class="pri">Back</button></div></div>`;
+      box.querySelectorAll('.opt1').forEach((e,i)=>e.onclick=()=>{box.remove();
+        if(opts[i]==='Domain join instead'){good('Chose "Domain join instead" to create a local account.');S.oobe.local=true;go('o-local');}
+        else toast(S.data.org?'That needs a physical security key. Look for another option.':'No local-account option here. Go Back and choose "Set up for work or school".');});
+      box.querySelector('button').onclick=()=>box.remove();
+      $('#scrInner').appendChild(box);
+    };
+    const off=r.querySelector('#off');if(off)off.onclick=()=>{log('Chose Offline account.');go('o-limited');};
+    const dj=r.querySelector('#dj');if(dj)dj.onclick=()=>{good('Chose "Domain join instead" to create a local account.');S.oobe.local=true;go('o-local');};
+  }
+};
+SCR['o-limited']={
+  html:()=>oobe({icon:'☁️',title:'Sign in to get the best experience',sub:'With a Microsoft account you can sync settings and use apps across your devices. Are you sure you want a limited experience?',buttons:[{id:'si',label:'Sign in',pri:true}],left:'<span class="w11link" id="lim">Limited experience</span>'}),
+  mount(r){r.querySelector('#si').onclick=()=>go('o-msa',{org:false});r.querySelector('#lim').onclick=()=>{good('Chose Limited experience (local account).');S.oobe.local=true;go('o-local');};}
+};
+function inputScreen(id,{icon,title,sub,type='text',ph,next,check,save}){
+  SCR[id]={
+    html:()=>oobe({icon,title,sub,body:`<input class="oinp" id="iv" type="${type}" placeholder="${ph}" value="${esc(S.data.v||'')}"><div class="oerr" id="ie"></div>`,buttons:[{id:'n',label:'Next',pri:true}]}),
+    mount(r){const i=r.querySelector('#iv');i.focus();const f=()=>{const v=i.value;const e=check(v);if(e){r.querySelector('#ie').textContent=e;return;}save(v);go(next());};r.querySelector('#n').onclick=f;i.onkeydown=e=>{if(e.key==='Enter')f();};}
+  };
+}
+inputScreen('o-local',{icon:'👤',title:S_TITLE('Who\'s going to use this device?'),sub:'What name do you want to use?',ph:'Name',next:()=>'o-pw',
+  check:v=>!v.trim()?'Enter a name.':/[\\/\[\]":;|<>+=,?*%@]/.test(v)?'The user name can\'t contain these characters: \\ / [ ] " : ; | < > + = , ? * % @':'',
+  save:v=>{S.oobe.user=v.trim();log('Local account name: '+v.trim());}});
+function S_TITLE(t){return t;}
+inputScreen('o-pw',{icon:'🔒',title:'Create a super memorable password',sub:"Make sure to pick something you'll absolutely remember.",type:'password',ph:'Password',next:()=>'o-pw2',
+  check:()=> '',save:v=>{S.oobe.pass=v;S.oobe.pw1=v;log(v?'Typed a password.':'Left the password blank.');}});
+SCR['o-pw2']={
+  html:()=>oobe({icon:'🔒',title:'Confirm your password',sub:'Type your password again.',body:'<input class="oinp" id="iv" type="password" placeholder="Confirm password"><div class="oerr" id="ie"></div>',buttons:[{id:'bk',label:'Back'},{id:'n',label:'Next',pri:true}]}),
+  mount(r){const i=r.querySelector('#iv');i.focus();r.querySelector('#bk').onclick=()=>go('o-pw');
+    const f=()=>{if(i.value!==S.oobe.pw1){r.querySelector('#ie').textContent="Passwords don't match. Try again.";return;}
+      log('Confirmed the password.');
+      if(!S.oobe.pass){S.oobe.secq=[];oobeAfterSecq();return;}
+      go('o-secq',{k:0});};
+    r.querySelector('#n').onclick=f;i.onkeydown=e=>{if(e.key==='Enter')f();};}
+};
+function oobeAfterSecq(){go(S.ver==='11'?'o-privacy':'o-activity');}
+SCR['o-secq']={
+  html(){const used=S.oobe.secq.map(q=>q.q);const k=S.data.k;
+    return oobe({icon:'🛡️',title:'Now add security questions',sub:`In case you forget your password, choose ${3-k} more security question${k<2?'s':''}. Make sure your answers are unforgettable.`,
+      body:`<select class="oinp" id="q"><option value="">Security question (${k+1} of 3)</option>${SECQ.filter(q=>!used.includes(q)).map(q=>`<option>${esc(q)}</option>`).join('')}</select><input class="oinp" id="a" placeholder="Your answer"><div class="oerr" id="ie"></div>`,
+      buttons:[{id:'n',label:'Next',pri:true}]});},
+  mount(r){r.querySelector('#n').onclick=()=>{const q=r.querySelector('#q').value,a=r.querySelector('#a').value.trim();
+    if(!q||!a){r.querySelector('#ie').textContent='Choose a question and type an answer.';return;}
+    S.oobe.secq.push({q,a});log(`Security question ${S.oobe.secq.length} set.`);
+    if(S.oobe.secq.length<3)go('o-secq',{k:S.oobe.secq.length});else oobeAfterSecq();};}
+};
+SCR['o-activity']={
+  html:()=>oobe({icon:'🕑',title:'Do more across devices with activity history',sub:'Activity history lets you pick up where you left off on your devices. Microsoft collects your activity history when you use apps and services.',buttons:[{id:'no',label:'No'},{id:'y',label:'Yes',pri:true}]}),
+  mount(r){r.querySelector('#no').onclick=()=>{S.oobe.activity=false;log('Activity history: No.');go('o-privacy');};r.querySelector('#y').onclick=()=>{S.oobe.activity=true;log('Activity history: Yes.');go('o-privacy');};}
+};
+const PRIV=[['loc','Location','Let Windows and apps request your location.'],['find','Find my device','Helps locate your device if you lose it.'],['diag','Diagnostic data (optional)','Send info about websites you browse and how you use apps.'],['ink','Inking & typing','Send optional inking and typing data to Microsoft.'],['tail','Tailored experiences','Let Microsoft use your diagnostic data for personalized tips, ads, and recommendations.'],['ad','Advertising ID','Let apps use advertising ID to show more personalized ads.']];
+SCR['o-privacy']={
+  html(){
+    if(!S.oobe.priv)S.oobe.priv={loc:true,find:true,diag:true,ink:true,tail:true,ad:true};
+    const p=S.oobe.priv;
+    return oobe({icon:'🛡️',title:'Choose privacy settings for your device',sub:'Read each one carefully, then choose. You can change these later in Settings.',
+      body:PRIV.map(([k,t,d])=>`<div class="tog"><div>${t}<small>${d}</small></div><div class="sw ${p[k]?'':'off'}" data-k="${k}"></div></div>`).join(''),
+      buttons:[{id:'a',label:'Accept',pri:true}]});
+  },
+  mount(r){r.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{const k=s.dataset.k;S.oobe.priv[k]=!S.oobe.priv[k];render();});
+    r.querySelector('#a').onclick=()=>{const p=S.oobe.priv;log(`Privacy: Advertising ID ${p.ad?'ON':'OFF'}, Tailored experiences ${p.tail?'ON':'OFF'}.`);go(S.ver==='10'?'o-cortana':'o-final');};}
+};
+SCR['o-cortana']={
+  html:()=>oobe({icon:'🔵',title:'Let Cortana help you get things done',sub:'Cortana is your personal digital assistant. She can remind you, find files and answer questions, but she uses your data to do it.',buttons:[{id:'no',label:'Not now'},{id:'y',label:'Accept',pri:true}]}),
+  mount(r){r.querySelector('#no').onclick=()=>{S.oobe.cortana=false;log('Cortana: Not now.');go('o-final');};r.querySelector('#y').onclick=()=>{S.oobe.cortana=true;log('Cortana: Accepted.');go('o-final');};}
+};
+SCR['o-final']={
+  html:()=>`<div class="scr center" style="background:${S.ver==='11'?'linear-gradient(135deg,#123a7a,#2a5bb5)':'#0b2f5c'};color:#fff;gap:26px;transition:background 1s"><div style="font-size:44px;font-weight:300" id="fm">Hi.</div><div class="wspin"><i></i><i></i><i></i><i></i><i></i></div><div id="fs" style="opacity:.85">Don't turn off your PC</div></div>`,
+  mount(){const msgs=['Hi.','This might take a few minutes','Let\'s start','We\'re getting everything ready for you'];let i=0;
+    every(1300,()=>{i++;if(i<msgs.length){const f=$('#fm');if(f)f.textContent=msgs[i];}else{clearTimers();S.installStage=2;good('Windows setup finished! Desktop reached.');go('desktop');}});}
+};
+
+/* --- DESKTOP --- */
+function driveList(){
+  const out=[];const letters='CDEFGHIJ';let li=0;
+  const t=findPart(S.target);
+  if(t)out.push({name:'Local Disk',letter:letters[li++],p:t.p});
+  for(const d of S.disks)for(const p of d.parts){if(p.kind!=='primary'||(t&&p===t.p))continue;out.push({name:p.label||(p.oldOS?'Local Disk':'New Volume'),letter:letters[li++],p});}
+  if(S.usb==='plugged')out.push({name:'ESD-USB',letter:letters[li++],p:{sizeMB:29286,freeMB:22500},usb:true});
+  return out;
+}
+const APPS={
+  pc:{name:'This PC',icon:'💻',tb:'📁',init:pcApp},
+  mines:{name:'Mines',icon:'💣',init:minesApp},
+  snake:{name:'Snake',icon:'🐍',init:snakeApp},
+  settings:{name:'Settings',icon:'⚙️',init:settingsApp},
+  notepad:{name:'Notepad',icon:'📝',init:notepadApp}
+};
+let WZ=10;
+const dScale=()=>$('#scrInner').getBoundingClientRect().width/960;
+function clockStr(){const d=new Date();return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'<br>'+d.toLocaleDateString('en-US');}
+SCR.desktop={
+  html(){
+    const w11=S.ver==='11';
+    const icons=[['bin','🗑️','Recycle Bin'],['pc','💻','This PC'],['mines','💣','Mines'],['snake','🐍','Snake']];
+    const pinned=['pc','mines','snake','settings','notepad'];
+    return `<div class="scr ${w11?'desk11':'desk10'}" id="dsk">
+      ${icons.map((x,i)=>`<div class="dicon" ${x[0]==='pc'?'id="tpc"':''} data-app="${x[0]}" style="top:${14+i*82}px"><div class="g">${x[1]}</div>${x[2]}</div>`).join('')}
+      <div id="wins"></div><div id="startm" class="startm ${w11?'s11':'s10'}"></div>
+      <div class="tbar"><div class="ti" id="stb" title="Start (Windows key)">${w11?wlogo(18,2):'⊞'}</div><div class="ti" title="Search">🔍</div>
+      ${pinned.map(a=>`<div class="ti" ${a==='pc'?'id="fe"':''} data-app="${a}" title="${APPS[a].name}">${APPS[a].tb||APPS[a].icon}</div>`).join('')}
+      <div class="clock" id="clk">${clockStr()}</div></div></div>`;
+  },
+  mount(r){
+    if(S.data.started)return;S.data.started=true;S.wins=[];S.focusWin=null;
+    r.querySelectorAll('.dicon[data-app]').forEach(e=>{
+      e.onclick=ev=>{r.querySelectorAll('.dicon').forEach(x=>x.classList.remove('sel'));e.classList.add('sel');if(ev.detail===1&&e.dataset.app!=='bin'&&S.mode==='practice'&&!S.flags.dblTip){S.flags.dblTip=1;toast('Double-click an icon to open it.');}};
+      e.ondblclick=()=>{if(e.dataset.app==='bin')toast('The Recycle Bin is empty.');else openApp(e.dataset.app);};
+    });
+    r.querySelectorAll('.tbar .ti[data-app]').forEach(e=>e.onclick=()=>{closeStart();openApp(e.dataset.app);});
+    r.querySelector('#stb').onclick=e=>{e.stopPropagation();toggleStart();};
+    r.querySelector('#dsk').addEventListener('mousedown',e=>{if(!e.target.closest('#startm')&&!e.target.closest('#stb'))closeStart();});
+    every(1000,()=>{const c=$('#clk');if(c)c.innerHTML=clockStr();});
+  },
+  key(k){
+    if(k==='Win'){toggleStart();return;}
+    if(k==='Esc'&&$('#startm.open')){closeStart();return;}
+    const w=S.wins&&S.wins.find(x=>x.id===S.focusWin);
+    if(w&&w.ctl&&w.ctl.onKey)w.ctl.onKey(k);
+  }
+};
+function openApp(app){
+  if(!S.wins)return;
+  const ex=S.wins.find(w=>w.app===app);
+  if(ex){focusWin(ex);return;}
+  const A=APPS[app];const id='w'+Date.now()+Math.floor(Math.random()*999);
+  const el=document.createElement('div');el.className='win';el.dataset.app=app;el.id=id;
+  const n=S.wins.length;
+  el.style.left=(130+n*36)+'px';el.style.top=(40+n*30)+'px';
+  el.innerHTML=`<div class="wt"><span>${A.icon} ${A.name}</span><span class="wbtn">─</span><span class="wbtn">☐</span><span class="wbtn x">✕</span></div><div class="wb"></div>`;
+  $('#wins').appendChild(el);
+  const w={id,app,el,timers:[]};S.wins.push(w);
+  w.ctl=A.init(el.querySelector('.wb'),w)||{};
+  el.addEventListener('mousedown',()=>focusWin(w));
+  el.querySelector('.x').onclick=e=>{e.stopPropagation();closeWin(w);};
+  el.querySelector('.wbtn').onclick=e=>{e.stopPropagation();el.style.display='none';if(S.focusWin===id)S.focusWin=null;updTaskbar();};
+  const tb=el.querySelector('.wt');
+  tb.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('wbtn'))return;
+    const sc=dScale(),sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;
+    const mv=ev=>{el.style.left=Math.min(900,Math.max(-200,ox+(ev.clientX-sx)/sc))+'px';el.style.top=Math.min(520,Math.max(0,oy+(ev.clientY-sy)/sc))+'px';};
+    const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);};
+    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);e.preventDefault();
+  });
+  focusWin(w);log('Opened '+A.name+'.');
+}
+function focusWin(w){w.el.style.display='';w.el.style.zIndex=++WZ;S.focusWin=w.id;S.wins.forEach(x=>x.el.classList.toggle('blur',x!==w));updTaskbar();}
+function closeWin(w){w.timers.forEach(t=>clearInterval(t));w.ctl.destroy&&w.ctl.destroy();w.el.remove();S.wins=S.wins.filter(x=>x!==w);if(S.focusWin===w.id)S.focusWin=null;updTaskbar();}
+function winEvery(w,ms,fn){const t=every(ms,fn);w.timers.push(t);return t;}
+function updTaskbar(){$$('#scrInner .tbar .ti[data-app]').forEach(t=>{const w=S.wins.find(x=>x.app===t.dataset.app);t.classList.toggle('run',!!w);t.classList.toggle('act',!!w&&w.id===S.focusWin&&w.el.style.display!=='none');});}
+
+/* ---- Start menu ---- */
+function closeStart(){const m=$('#startm');if(m)m.classList.remove('open');}
+function toggleStart(){
+  const m=$('#startm');if(!m)return;
+  if(m.classList.contains('open')){closeStart();return;}
+  const w11=S.ver==='11',user=S.oobe.user||'User';
+  const apps=['pc','mines','snake','settings','notepad'];
+  const lbl=a=>a==='pc'?'File Explorer':APPS[a].name;
+  m.innerHTML=w11
+    ?`<input class="ss" placeholder="Search for apps, settings, and documents" id="ssq"><div class="sh">Pinned</div>
+      <div class="sg">${apps.map(a=>`<div class="sa" data-app="${a}"><div class="g">${APPS[a].tb||APPS[a].icon}</div>${lbl(a)}</div>`).join('')}</div>
+      <div class="sh">Recommended</div><div class="rec"><div>🪟 <b>Get Started</b><br><small>Welcome to Windows</small></div><div>💾 <b>Windows installed</b><br><small>Just now</small></div></div>
+      <div class="sf"><span>👤 ${esc(user)}</span><span class="pw" id="spw" title="Power">⏻</span></div>`
+    :`<div class="s10l"><span title="${esc(user)}">👤</span><span>📄</span><span>🖼️</span><span data-app="settings">⚙️</span><span class="pw" id="spw">⏻</span></div>
+      <div class="s10a"><div class="sh">Apps</div>${apps.slice().sort((a,b)=>lbl(a).localeCompare(lbl(b))).map(a=>`<div class="sl" data-app="${a}">${APPS[a].tb||APPS[a].icon} ${lbl(a)}</div>`).join('')}</div>
+      <div class="s10t"><div class="sh">Play and explore</div><div class="tiles">${['mines','snake','pc','notepad'].map(a=>`<div class="tile" data-app="${a}"><div class="g">${APPS[a].icon}</div>${lbl(a)}</div>`).join('')}</div></div>`;
+  m.querySelectorAll('[data-app]').forEach(e=>e.onclick=()=>{closeStart();openApp(e.dataset.app);});
+  const q=m.querySelector('#ssq');
+  if(q)q.oninput=()=>{const v=q.value.toLowerCase();m.querySelectorAll('.sa').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(v)?'':'none');};
+  m.querySelector('#spw').onclick=e=>{
+    e.stopPropagation();
+    let pm=m.querySelector('.pmenu');if(pm){pm.remove();return;}
+    pm=document.createElement('div');pm.className='pmenu';
+    pm.innerHTML='<div data-a="sleep">🌙 Sleep</div><div data-a="shut">⏻ Shut down</div><div data-a="re">🔄 Restart</div>';
+    pm.querySelectorAll('div').forEach(d=>d.onclick=()=>{closeStart();if(d.dataset.a==='sleep')go('sleep');else go('shutdown',{re:d.dataset.a==='re'});});
+    m.appendChild(pm);
+  };
+  m.classList.add('open');
+}
+SCR.shutdown={
+  html:()=>`<div class="scr center" style="background:${S.ver==='11'?'#0e2a5c':'#0b2f5c'};color:#fff;gap:26px">${wspinHTML()}<div style="font-size:20px">${S.data.re?'Restarting':'Shutting down'}</div></div>`,
+  mount(){if(S.data.started)return;S.data.started=true;log(S.data.re?'Restarted Windows from the Start menu.':'Shut down Windows properly from the Start menu.');later(2600,()=>{if(S.data.re)restart();else powerOff(false);});}
+};
+SCR.sleep={
+  html:()=>'<div class="scr center" style="background:#000;color:#555;font-size:14px">💤 Sleeping… press any key or click to wake</div>',
+  mount(r){if(S.data.started)return;S.data.started=true;$('#pwrLed').classList.add('sleep');r.querySelector('.scr').onclick=()=>this.key();},
+  key(){$('#pwrLed').classList.remove('sleep');go('desktop');}
+};
+function wspinHTML(){return '<div class="wspin"><i></i><i></i><i></i><i></i><i></i></div>';}
+
+/* ---- apps ---- */
+function pcHTML(){
+  return `<div class="pcb"><h4>Devices and drives (${driveList().length})</h4>${driveList().map(x=>{const used=100-Math.round(x.p.freeMB/x.p.sizeMB*100);return `<div class="drv"><div class="g">${x.usb?'🔌':x.letter==='C'?'🪟':'💽'}</div><div>${esc(x.name)} (${x.letter}:)<div class="bar"><i style="width:${used}%"></i></div><small>${fmt(x.p.freeMB)} free of ${fmt(x.p.sizeMB)}</small></div></div>`;}).join('')}</div>`;
+}
+function refreshPC(){const b=document.querySelector('#scrInner .win[data-app="pc"] .wb');if(b)b.innerHTML=pcHTML();}
+function pcApp(body){
+  body.style.width='620px';body.style.height='330px';body.innerHTML=pcHTML();
+  if(!S.verified){S.verified=true;good('Opened This PC to check the drives.');updateSide();}
+}
+function notepadApp(body){
+  body.innerHTML='<div class="npm">File&nbsp;&nbsp; Edit&nbsp;&nbsp; View</div><textarea class="np" spellcheck="false" placeholder="Type here…">'+esc(S.notepad||'')+'</textarea>';
+  const t=body.querySelector('textarea');t.oninput=()=>S.notepad=t.value;setTimeout(()=>t.focus(),0);
+}
+function settingsApp(body){
+  const c=cpuState(S.bios),t=findPart(S.target);
+  const rows=[['Device name',S.oobe.devName||('DESKTOP-'+hashCode(S.info.name).slice(0,7))],['Processor',`Intel(R) Core(TM) i5-12600K @ ${c.ghz} GHz`],['Installed RAM','16.0 GB'],['System type','64-bit operating system, x64-based processor'],
+    ['Edition',(S.sc.edition||('Windows '+S.ver+' Pro'))],['Version',S.ver==='11'?'24H2':'22H2'],['Installed on',new Date().toLocaleDateString('en-US')],['Windows drive',t?fmt(t.p.sizeMB)+' (C:)':'—'],['Activation','Windows is activated with a digital license'],['Motherboard','MYKEL'],['BIOS mode',S.bios.bootMode],['Secure Boot',S.bios.bootMode==='UEFI'&&S.bios.secureBoot==='Enabled'?'On':'Off']];
+  body.style.width='600px';
+  body.innerHTML=`<div class="setw"><div class="setn"><div>🏠 Home</div><div class="on">🖥️ System</div><div>📶 Network</div><div>🎨 Personalization</div><div>👤 Accounts</div><div>🔄 Windows Update</div></div>
+    <div class="setc"><h3>System › About</h3><div class="setcard">${rows.map(r=>`<div class="sr"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div></div></div>`;
+}
+/* Mines (minesweeper-style) */
+function minesApp(body,w){
+  const LV={Easy:[9,9,10],Medium:[16,16,40]};
+  let lv='Easy',R,C,M,mine,num,open,flag,started,over,secs,tm=null;
+  body.innerHTML=`<div class="ms"><div class="mstop"><select class="mslv"><option>Easy</option><option>Medium</option></select></div><div class="mshd"><span class="lcd" id="mc"></span><button class="msface">🙂</button><span class="lcd" id="mt"></span></div><div class="msgrid"></div><div class="mshelp">Left-click: open · Right-click: flag 🚩</div></div>`;
+  const grid=body.querySelector('.msgrid'),face=body.querySelector('.msface');
+  const lcd=(id,v)=>body.querySelector(id).textContent=String(Math.max(-99,Math.min(999,v))).padStart(3,'0');
+  const nb=i=>{const r=Math.floor(i/C),c=i%C,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&rr<R&&cc>=0&&cc<C)o.push(rr*C+cc);}return o;};
+  function reset(){
+    [R,C,M]=LV[lv];mine=Array(R*C).fill(false);num=Array(R*C).fill(0);open=Array(R*C).fill(false);flag=Array(R*C).fill(false);started=false;over=false;secs=0;
+    if(tm){clearInterval(tm);w.timers=w.timers.filter(x=>x!==tm);tm=null;}
+    face.textContent='🙂';lcd('#mc',M);lcd('#mt',0);
+    grid.style.gridTemplateColumns=`repeat(${C},22px)`;
+    grid.innerHTML=Array.from({length:R*C},(_,i)=>`<div class="mc" data-i="${i}"></div>`).join('');
+    grid.querySelectorAll('.mc').forEach(c=>{
+      c.onmousedown=e=>{if(e.button===0&&!over)face.textContent='😮';};
+      c.onmouseup=e=>{if(!over)face.textContent='🙂';if(e.button===0)reveal(+c.dataset.i);};
+      c.oncontextmenu=e=>{e.preventDefault();toggleFlag(+c.dataset.i);};
+    });
+  }
+  function place(safe){
+    const ban=new Set([safe,...nb(safe)]);let n=0;
+    while(n<M){const i=Math.floor(Math.random()*R*C);if(mine[i]||ban.has(i))continue;mine[i]=true;n++;}
+    for(let i=0;i<R*C;i++)num[i]=nb(i).filter(j=>mine[j]).length;
+    started=true;tm=winEvery(w,1000,()=>{secs++;lcd('#mt',secs);});
+  }
+  const cell=i=>grid.children[i];
+  function draw(i){const c=cell(i);c.className='mc'+(open[i]?' o':'')+(flag[i]&&!open[i]?' f':'');c.textContent=open[i]?(mine[i]?'💣':num[i]||''):(flag[i]?'🚩':'');if(open[i]&&num[i]&&!mine[i])c.dataset.n=num[i];}
+  function toggleFlag(i){if(over||open[i])return;flag[i]=!flag[i];draw(i);lcd('#mc',M-flag.filter(Boolean).length);}
+  function reveal(i){
+    if(over||flag[i]||open[i])return;
+    if(!started)place(i);
+    if(mine[i]){over=true;open[i]=true;draw(i);cell(i).classList.add('boom');for(let j=0;j<R*C;j++)if(mine[j]&&!flag[j]){open[j]=true;draw(j);}face.textContent='😵';clearInterval(tm);beep(200,.3);return;}
+    const q=[i];
+    while(q.length){const k=q.pop();if(open[k]||flag[k])continue;open[k]=true;draw(k);if(num[k]===0)nb(k).forEach(j=>{if(!open[j]&&!mine[j])q.push(j);});}
+    if(open.filter(Boolean).length===R*C-M){over=true;face.textContent='😎';clearInterval(tm);for(let j=0;j<R*C;j++)if(mine[j]){flag[j]=true;draw(j);}lcd('#mc',0);log(`Mines: cleared the board in ${secs}s! 😎`,'good');beep(1200,.08);beep(1600,.12,.1);}
+  }
+  face.onclick=reset;body.querySelector('.mslv').onchange=e=>{lv=e.target.value;reset();};
+  reset();
+  return {onKey(k){if(k==='Enter')reset();}};
+}
+/* Snake */
+function snakeApp(body,w){
+  const N=20,CS=16;
+  let best=0;try{best=+localStorage.getItem('wrs_snake')||0;}catch(e){}
+  body.innerHTML=`<div class="sk"><div class="skhd"><span>Score: <b id="sks">0</b></span><span>Best: <b id="skb">${best}</b></span></div><canvas width="${N*CS}" height="${N*CS}"></canvas><div class="skhelp">Arrow keys (or ← ↑ ↓ → below) to move · Enter to restart</div></div>`;
+  const cv=body.querySelector('canvas'),g=cv.getContext('2d');
+  let sn,dir,nd,food,score,state,tm=null,spd;
+  function newFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}while(sn.some(s=>s.x===food.x&&s.y===food.y));}
+  function reset(){sn=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};nd=dir;score=0;spd=150;state='ready';newFood();body.querySelector('#sks').textContent=0;stop();draw();}
+  function stop(){if(tm){clearInterval(tm);w.timers=w.timers.filter(x=>x!==tm);tm=null;}}
+  function run(){stop();tm=winEvery(w,spd,step);}
+  function step(){
+    dir=nd;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+    if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(s=>s.x===h.x&&s.y===h.y)){state='over';stop();beep(180,.35);
+      if(score>best){best=score;try{localStorage.setItem('wrs_snake',best);}catch(e){}body.querySelector('#skb').textContent=best;}
+      log(`Snake: game over, score ${score}.`);draw();return;}
+    sn.unshift(h);
+    if(h.x===food.x&&h.y===food.y){score++;body.querySelector('#sks').textContent=score;beep(1500,.04);newFood();if(spd>70){spd-=5;run();}}
+    else sn.pop();
+    draw();
+  }
+  function draw(){
+    g.fillStyle='#0f1f14';g.fillRect(0,0,N*CS,N*CS);
+    g.fillStyle='#142a1b';for(let y=0;y<N;y++)for(let x=(y%2);x<N;x+=2)g.fillRect(x*CS,y*CS,CS,CS);
+    g.fillStyle='#ff5252';g.beginPath();g.arc(food.x*CS+CS/2,food.y*CS+CS/2,CS/2-2,0,7);g.fill();
+    sn.forEach((s,i)=>{g.fillStyle=i?'#6fdc7a':'#d6ffb0';g.fillRect(s.x*CS+1,s.y*CS+1,CS-2,CS-2);});
+    if(state!=='run'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,N*CS/2-40,N*CS,80);g.fillStyle='#fff';g.textAlign='center';g.font='bold 20px Segoe UI, sans-serif';
+      g.fillText(state==='over'?'Game over! Score '+score:'Press an arrow key to start',N*CS/2,N*CS/2-4);g.font='13px Segoe UI, sans-serif';g.fillText(state==='over'?'Press Enter to play again':'Eat the red apples. Don\'t hit the walls!',N*CS/2,N*CS/2+20);}
+  }
+  const DIRS={Up:{x:0,y:-1},Down:{x:0,y:1},Left:{x:-1,y:0},Right:{x:1,y:0}};
+  cv.onclick=()=>focusWin(w);
+  reset();
+  return {onKey(k){
+    if(k==='Enter'){reset();return;}
+    const d=DIRS[k];if(!d||state==='over')return;
+    if(d.x===-dir.x&&d.y===-dir.y)return;
+    nd=d;if(state==='ready'){state='run';run();}
+  }};
+}
+
+/* ============================================================
+   HINTS (practice mode)
+   ============================================================ */
+function hint(){
+  const m=S.mission,b=S.brand;
+  const sc=S.screen;
+  if(sc==='off')return S.usb!=='plugged'?'Plug the <b>bootable USB</b> into a USB port on the system unit. Drag it onto a port, or click it and then click a port.':(S.installStage>=1?'Press the <b>power button</b> to turn the PC back on.':'Now press the <b>power button</b> ⏻ on the system unit. Get ready to press the Boot Menu key fast!');
+  if(sc==='blank')return 'Restarting…';
+  if(sc==='post'){
+    if(S.installStage>=1)return 'Windows is installed now. Do <b>not</b> press any key. Let the PC start from the SSD by itself.';
+    return (S.bios.fastBoot==='Enabled'?'⚡ Fast Boot is on, so you have very little time! ':'')+`Quick! Press <b>${b.boot}</b> for the Boot Menu (or <b>${b.setup}</b> for BIOS Setup). You can click the key on the on-screen keyboard.`;
+  }
+  if(sc==='bootmenu'){
+    if(S.installStage>=1)return 'Windows is already installed. Choose <b>Windows Boot Manager</b> (the SSD), not the USB.';
+    return S.usb==='plugged'?'Use <b>↑ / ↓</b> to highlight <b>UEFI: USB Flash Drive</b>, then press <b>Enter</b>.':'The USB isn\'t in the list because it isn\'t plugged in. Plug it in, then press the power button to turn off and on again.';
+  }
+  if(sc==='bios'){
+    let t='<b>BIOS keys:</b> ← → change tabs, ↑ ↓ move, <b>Enter</b> opens a menu or list, <b>+ / −</b> change a value, <b>Esc</b> goes back, <b>F10</b> saves and restarts.<br><br>';
+    if(S.challenge&&!CHALLENGES[S.challenge].fixed(S.data.draft||S.bios))t+='🧩 <b>Challenge clue:</b> '+CHALLENGES[S.challenge].note+'<br><br>';
+    t+='To start from the USB: <b>Boot</b> tab → <b>Boot Option #1</b> → USB, then F10. Or <b>Save &amp; Exit</b> tab → <b>Boot Override</b> → USB.<br><br>Try the <b>OC Tweaker</b> and <b>H/W Monitor</b> tabs to see how overclocking changes speed and temperature.';
+    return t;
+  }
+  if(sc==='biospw')return 'Type the BIOS supervisor password you created, then press Enter.';
+  if(sc==='ocfail')return 'The overclock was too aggressive (not enough voltage for that speed). The BIOS reset the OC settings. Press <b>F1</b> to open Setup or <b>F2</b> to continue.';
+  if(sc==='overtemp')return 'Too much CPU voltage made the CPU overheat. The PC will shut down. Turn it on again; the OC settings were reset.';
+  if(sc==='w11cant')return `Windows 11 needs <b>TPM 2.0</b>, <b>Secure Boot</b> and <b>UEFI</b> mode. Restart, press <b>${S.brand.setup}</b> for BIOS and check: Advanced → Trusted Computing (TPM), Boot → Boot Mode = UEFI, Security → Secure Boot = Enabled. Save with F10.`;
+  if(sc==='pxe')return 'That is a network boot. Nothing is there. Wait, then try again with the USB.';
+  if(sc==='noboot')return S.usb==='plugged'?'Press any key (e.g. Enter) to restart, then boot from the USB.':'There is no operating system to start. Plug in the USB, then press any key (Enter) to restart.';
+  if(sc==='oldwin')return 'You missed the Boot Menu key, so the old Windows started. Click <b>Restart PC</b> and press the key as soon as the logo appears.';
+  if(sc==='loadsetup')return 'The PC is loading Windows Setup from the USB. 👍';
+  if(sc==='mediamissing')return 'Setup needs the files on the USB. Plug it back in, then click <b>Restart PC</b>.';
+  if(sc==='instfail')return 'The installation broke because the USB was removed. Plug it in, restart, and install again.';
+  if(sc==='repair')return 'This is the repair screen, not the installer. Click <b>Continue</b> to restart, then start Setup again.';
+  if(sc==='w10-lang'||sc==='w11-lang')return 'Language settings: the defaults are fine. Click <b>Next</b>.';
+  if(sc==='w11-kbd')return 'Keyboard: keep <b>US</b>. Click <b>Next</b>.';
+  if(sc==='w10-now')return 'Click <b>Install now</b>.';
+  if(sc==='w11-option')return 'Choose <b>Install Windows 11</b>, tick <b>I agree everything will be deleted</b>, then <b>Next</b>.';
+  if(sc==='s-key')return 'This PC has a digital license. Click <b>I don\'t have a product key</b>.';
+  if(sc==='s-edition')return `Select <b>Windows ${S.ver} Pro</b> (the work order says Pro), then <b>Next</b>.`;
+  if(sc==='s-license')return S.ver==='10'?'Tick <b>I accept the license terms</b>, then <b>Next</b>.':'Click <b>Accept</b>.';
+  if(sc==='w10-type')return 'Choose <b>Custom: Install Windows only (advanced)</b>. Upgrade keeps the old junk.';
+  if(sc==='s-part'&&S.bios.sata!=='AHCI')return `No drives are shown! The BIOS storage mode is set to <b>RAID</b>. Restart, open BIOS (<b>${S.brand.setup}</b>) → Advanced → Storage Configuration → SATA Mode = <b>AHCI</b>, then F10.`;
+  if(sc==='s-part'&&S.bootLegacy)return 'You started the USB in <b>Legacy</b> mode, so Windows can\'t use this GPT disk. Restart and pick the <b>UEFI: USB</b> entry in the Boot Menu (or set Boot Mode = UEFI in BIOS).';
+  if(sc==='s-part'){
+    const d0=S.disks[0];
+    const left=d0.parts.filter(p=>S.origIds.includes(p.id));
+    const newBtn=S.ver==='10'?'New':'Create Partition';
+    if(left.length)return `Step 1: <b>Delete all ${left.length} old partition${left.length>1?'s':''}</b> on <b>Drive 0</b>. Click each one, then <b>Delete</b> → OK.<br><br>⛔ Do <b>not</b> touch <b>Drive 1 (BACKUP)</b>!`;
+    const prim=d0.parts.filter(p=>p.kind==='primary');
+    const u=d0.parts.find(p=>p.kind==='unalloc');
+    if(!prim.length)return `Step 2: Click <b>Drive 0 Unallocated Space</b> → <b>${newBtn}</b>. Type <b>${m.winGB*1024}</b> MB (${m.winGB} GB), then <b>Apply</b> → OK.`;
+    if(u&&u.sizeMB>=1024)return `Step 3: Click the remaining <b>Drive 0 Unallocated Space</b> → <b>${newBtn}</b> → keep the full size → <b>Apply</b>. This becomes the Data partition.`;
+    return `Step 4: Click the <b>${m.winGB} GB Primary</b> partition on Drive 0 (the first Primary), then click <b>Next</b>.`;
+  }
+  if(sc==='w11-ready')return 'Check the summary, then click <b>Install</b>.';
+  if(sc==='s-install')return '⛔ Windows is installing. Do <b>NOT</b> remove the USB or press the power button!';
+  if(sc==='restartcd')return 'Windows will restart. Good time to <b>unplug the USB</b> (click it), so the PC starts from the SSD.'+(S.bios.bootOrder[0]==='usb'?' <b>Your BIOS boots the USB first</b>, so you really should unplug it now!':'');
+  if(sc==='gettingready')return 'Windows is starting from the SSD for the first time. Wait.';
+  if(sc==='o-region')return 'Select <b>Philippines</b>, then <b>Yes</b>.';
+  if(sc==='o-kbd')return 'Select <b>US</b>, then <b>Yes</b>.';
+  if(sc==='o-kbd2')return 'Click <b>Skip</b>.';
+  if(sc==='o-net')return `Click <b>${m.ssid}</b>, type the password <b>${m.wifiPass}</b>, click <b>Connect</b>, then <b>Next</b>.`;
+  if(sc==='o-updates'||sc==='o-wait')return 'Wait…';
+  if(sc==='o-eula')return 'Click <b>Accept</b>.';
+  if(sc==='o-name')return `Type <b>${m.devName}</b>, then <b>Next</b>.`;
+  if(sc==='o-setupfor')return S.ver==='11'?'For a local account on Windows 11 Pro, choose <b>Set up for work or school</b>.':'Choose <b>Set up for personal use</b>.';
+  if(sc==='o-msa')return S.ver==='11'?(S.data.org?'Click <b>Sign-in options</b> → <b>Domain join instead</b>.':'This screen only allows Microsoft accounts. Click <b>Back</b> and choose <b>Set up for work or school</b>.'):(S.data.org?'Click <b>Domain join instead</b> (bottom left).':'Click <b>Offline account</b> (bottom left).');
+  if(sc==='o-limited')return 'Click <b>Limited experience</b> (bottom left).';
+  if(sc==='o-local')return `Type <b>${m.user}</b>, then <b>Next</b>.`;
+  if(sc==='o-pw')return `Type <b>${m.pass}</b>, then <b>Next</b>.`;
+  if(sc==='o-pw2')return `Type <b>${m.pass}</b> again.`;
+  if(sc==='o-secq')return 'Pick a question and type an answer you will remember. You need 3.';
+  if(sc==='o-activity')return 'Click <b>No</b>.';
+  if(sc==='o-privacy')return 'Turn <b>OFF</b> Advertising ID and Tailored experiences (click the switches). Then <b>Accept</b>.';
+  if(sc==='o-cortana')return 'Click <b>Not now</b>.';
+  if(sc==='o-final')return 'Almost done…';
+  if(sc==='desktop'){
+    const todo=[];
+    if(!S.verified)todo.push('Double-click <b>This PC</b> to check your drives (C: Windows, a Data partition, and BACKUP still there).');
+    if(S.usb==='plugged')todo.push('<b>Unplug the USB</b> (click it).');
+    todo.push('Click <b>Finish &amp; Submit</b> (top right).');
+    return '🎉 Windows is installed!<br>'+todo.map(t=>'• '+t).join('<br>')+'<br><br>🎮 <b>Bonus:</b> press the <b>Windows key</b> (or click Start) to explore. You can play <b>Mines</b> and <b>Snake</b>, and open <b>Settings</b> to see this PC\'s specs.';
+  }
+  return '';
+}
+
+/* ============================================================
+   PRE-CHECK, START, SCORING
+   ============================================================ */
+const PRE=[
+  ['Back up the customer\'s important files first.',true,'Reformatting erases the drive.'],
+  ['Prepare a bootable USB with the Windows installer (8 GB or bigger).',true,'You need installation media.'],
+  ['Find out the PC\'s Boot Menu / BIOS key.',true,'It differs per brand.'],
+  ['Make sure the PC is plugged into stable power.',true,'A power loss can break the installation.'],
+  ['Check the Windows edition and license (product key or digital license).',true,'So Windows activates after install.'],
+  ['Delete the BACKUP drive to make more room.',false,'Never erase the backup!'],
+  ['Pull out the USB while Windows is copying files to save time.',false,'This breaks the installation.'],
+  ['Install games and apps before installing Windows.',false,'Apps need Windows first.']
+];
+function startScreen(){
+  const o=$('#overlay');o.className='';
+  let saved={};try{saved=JSON.parse(localStorage.getItem('wrs_student')||'{}');}catch(e){}
+  o.innerHTML=`<div class="panel"><div class="hd"><h1>💿 Windows Reformat Simulator</h1><p>ICT 8 · Practice making a clean install of Windows, from the bootable USB to the desktop.</p></div><div class="bd">
+    <div class="grid2"><div><label>Full name</label><input type="text" id="sName" value="${esc(saved.name||'')}" placeholder="Juan Dela Cruz"></div>
+    <div><label>Class &amp; Section</label><input type="text" id="sSec" value="${esc(saved.section||'')}" placeholder="8 - Faith"></div></div>
+    <label>Class no.</label><input type="text" id="sNo" value="${esc(saved.no||'')}" style="width:120px">
+    <label>Which Windows will you install?</label>
+    <div class="choice"><label><input type="radio" name="ver" value="11" checked>Windows 11<br><span class="muted">Newer setup screens</span></label><label><input type="radio" name="ver" value="10">Windows 10<br><span class="muted">Classic setup screens</span></label></div>
+    <label>Mode</label>
+    <div class="choice"><label><input type="radio" name="mode" value="practice" checked>🧭 Practice<br><span class="muted">Hints tell you what to do next. Some big mistakes are blocked.</span></label><label><input type="radio" name="mode" value="assess">🔒 Assessment<br><span class="muted">No hints. Your score is final. Do this after practicing.</span></label></div>
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="sChal"><span><b>🧩 Troubleshooting challenge</b><span class="why">Something in this PC's BIOS is set wrong. You must find it and fix it in BIOS Setup before Windows will install properly.</span></span></label>
+    <p class="muted" style="margin-top:14px">Tip: the simulator uses an on-screen keyboard for keys like F12. Some real keys (F11, F12) may also be caught by your browser, so click the on-screen keys if needed.</p>
+    <div style="text-align:right;margin-top:10px"><button class="big" id="go">Start ➜</button></div></div></div>`;
+  $('#go').onclick=()=>{
+    const name=$('#sName').value.trim(),section=$('#sSec').value.trim(),no=$('#sNo').value.trim();
+    if(!name||!section){toast('Please type your name and section.','bad');return;}
+    try{localStorage.setItem('wrs_student',JSON.stringify({name,section,no}));}catch(e){}
+    const info={name,section,no,ver:document.querySelector('input[name=ver]:checked').value,mode:document.querySelector('input[name=mode]:checked').value,chal:$('#sChal').checked};
+    preCheck(info);
+  };
+}
+function preCheck(info){
+  const o=$('#overlay');
+  const order=PRE.map((_,i)=>i).sort(()=>Math.random()-.5);
+  o.innerHTML=`<div class="panel"><div class="hd"><h1>Step 0 · Before you reformat</h1><p>A good technician prepares first. Tick <b>only</b> the things you should do before reformatting.</p></div><div class="bd">
+    ${order.map(i=>`<label class="chk" data-i="${i}"><input type="checkbox" value="${i}"><span>${esc(PRE[i][0])}<span class="why"></span></span></label>`).join('')}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="muted" id="pcRes"></span><button class="big" id="chk">Check my answers</button></div></div></div>`;
+  let checked=false;
+  $('#chk').onclick=()=>{
+    if(checked){beginSim(info,S_pre);return;}
+    let right=0;
+    $$('.chk').forEach(l=>{const i=+l.dataset.i;const on=l.querySelector('input').checked;const ok=on===PRE[i][1];if(ok)right++;
+      l.classList.add(ok?'right':'wrong');l.querySelector('.why').textContent=(PRE[i][1]?'✔ Do this. ':'✘ Don\'t do this. ')+PRE[i][2];l.querySelector('input').disabled=true;});
+    S_pre=Math.round(right/PRE.length*10);
+    $('#pcRes').textContent=`You got ${right} of ${PRE.length} right (${S_pre}/10 points).`;
+    $('#chk').textContent='Go to the workbench ➜';checked=true;
+  };
+}
+let S_pre=0;
+function beginSim(info,pre){
+  PID=1;S=newState(info);S.precheck=pre;
+  if(info.chal){const keys=Object.keys(CHALLENGES).filter(k=>!CHALLENGES[k].only||CHALLENGES[k].only===info.ver);S.challenge=rnd(keys);CHALLENGES[S.challenge].set(S.bios);}
+  $('#log').innerHTML='';
+  $('#overlay').className='hide';$('#overlay').innerHTML='';
+  $('#mission').innerHTML=missionHTML();
+  $('#caseLbl').textContent=S.brand.name;
+  placeStick();$('#pwrLed').classList.remove('on');
+  log(`Started: Windows ${S.ver}, ${S.mode} mode${S.challenge?', BIOS challenge':''}. Pre-check ${pre}/10.`);setHw();
+  go('off');scaleScreen();
+}
+setInterval(()=>{if(S&&!S.ended)$('#pTime').textContent=elapsed();},1000);
+
+function computeScore(){
+  const m=S.mission,o=S.oobe,done=S.installStage>=2;
+  const d0=S.disks[0];
+  const t=findPart(S.target);
+  const delCount=S.origIds.filter(id=>!d0.parts.some(p=>p.id===id)).length;
+  const backupOK=!S.flags.backupLost&&S.disks[1].parts.some(p=>p.backup);
+  const winOK=t&&t.d.n===0&&Math.abs(t.p.sizeMB-m.winGB*1024)<=1024;
+  const data=d0.parts.filter(p=>p.kind==='primary'&&(!t||p!==t.p)&&p.neu);
+  const unalloc=d0.parts.filter(p=>p.kind==='unalloc').reduce((a,p)=>a+p.sizeMB,0);
+  const instClean=!S.mk.usbcopy&&!S.mk.poweroffinstall;
+  const rows=[
+    ['Preparation checklist (Step 0)',S.precheck,10],
+    ['Booted the PC from the USB installer',S.flags.reachedSetup?10:0,10],
+    [`Chose the correct edition (Windows ${S.ver} Pro)`,S.sc.edition===`Windows ${S.ver} Pro`&&S.installStage>=1?5:0,5],
+    ['Clean install (not over the old Windows)',S.installStage>=1&&!S.flags.windowsOld&&t?5:0,5],
+    [`Deleted all old partitions on Drive 0 (${delCount}/4)`,delCount*2,8],
+    [`Windows partition is ${m.winGB} GB on Drive 0`,winOK&&S.installStage>=1?8:0,8],
+    ['Data partition uses the rest of Drive 0',data.length&&unalloc<1024?7:data.length?4:0,7],
+    ['Customer\'s BACKUP drive untouched',backupOK?8:0,8],
+    ['Installation finished without interruption',S.installStage>=1?(instClean?10:5):0,10],
+    ['Region Philippines + keyboard US',done?((o.region==='Philippines'?2:0)+(o.kbd==='US'?1:0)):0,3],
+    ['Connected to the correct Wi-Fi',done&&o.wifi===m.ssid?3:0,3],
+    S.ver==='11'
+      ?[`Device name ${m.devName}`,done&&(o.devName||'').toUpperCase()===m.devName?4:0,4]
+      :['Declined activity history and Cortana',done?((o.activity===false?2:0)+(o.cortana===false?2:0)):0,4],
+    [`Local account "${m.user}"`,done&&o.local&&(o.user||'').toLowerCase()===m.user.toLowerCase()?4:0,4],
+    ['Password + 3 security questions',done?((o.pass===m.pass?2:0)+(o.secq.length===3?2:0)):0,4],
+    ['Advertising ID and Tailored experiences OFF',done&&o.priv?((o.priv.ad?0:2)+(o.priv.tail?0:2)):0,4],
+    ['USB removed at the end',done&&S.usb!=='plugged'?4:0,4],
+    ['Checked the drives in This PC',S.verified?3:0,3]
+  ];
+  const base=rows.reduce((a,r)=>a+r[1],0);
+  const ded=S.mistakes.reduce((a,x)=>a+x.pts,0);
+  const crit=S.mistakes.some(x=>x.critical);
+  let total=Math.max(0,base-ded);
+  if(crit)total=Math.min(total,60);
+  return {rows,base,ded,crit,total,done};
+}
+function hashCode(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36).toUpperCase().padStart(7,'0').slice(-7);}
+function finish(){
+  S.ended=true;S.endT=Date.now();clearTimers();S.wins=[];
+  if(S.screen==='desktop')render(true);
+  showResult();
+}
+function showResult(){
+  const r=computeScore();
+  const time=elapsed();
+  const code=`W${S.ver}-${r.total}-${hashCode([S.info.name,S.info.section,r.total,time,S.mistakes.length,S.ver,S.mode].join('|'))}`;
+  const o=$('#overlay');o.className='';
+  o.innerHTML=`<div class="panel" id="report"><div class="hd"><h1>Result · Windows ${S.ver} Reformat</h1><p>${esc(S.info.name)} · ${esc(S.info.section)}${S.info.no?' · No. '+esc(S.info.no):''} · ${S.mode==='practice'?'Practice':'Assessment'} mode · Time ${time} · ${new Date().toLocaleString()}</p></div><div class="bd">
+    <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap"><div class="score">${r.total} / 100</div><div>Completion code<br><span class="code">${code}</span></div></div>
+    ${r.crit?'<div class="banner bad">⛔ Critical error: the customer\'s data or drive was damaged. Score is capped at 60. Your teacher will review this.</div>':''}
+    ${!r.done?'<div class="banner bad">The job was not finished (Windows setup did not reach the desktop).</div>':'<div class="banner ok">✅ Windows reached the desktop.</div>'}
+    <table class="res"><tr><th>Task</th><th>Points</th></tr>${r.rows.map(x=>`<tr><td>${x[1]>=x[2]?'✅':x[1]>0?'🟨':'❌'} ${esc(x[0])}</td><td class="n">${x[1]} / ${x[2]}</td></tr>`).join('')}
+    <tr><td><b>Subtotal</b></td><td class="n"><b>${r.base} / 100</b></td></tr>
+    <tr><td>Mistake deductions</td><td class="n">− ${r.ded}</td></tr></table>
+    <h3 style="margin:16px 0 6px;font-size:15px">Mistakes (${S.mistakes.length})</h3>
+    ${S.mistakes.length?'<ul style="margin:0;padding-left:20px;font-size:13.5px">'+S.mistakes.map(x=>`<li>${x.critical?'<b style="color:#b3261e">CRITICAL</b> ':''}${esc(x.text)}${x.pts?` (−${x.pts})`:''}</li>`).join('')+'</ul>':'<p class="muted">None. Excellent work! 🎉</p>'}
+    <p class="muted" style="margin-top:16px">📸 Take a screenshot of this page (or click Print → Save as PDF) and submit it in Google Classroom.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="big gold" onclick="window.print()">🖨 Print / Save PDF</button>${r.done&&S.on?'<button class="big gold" id="free">🎮 Free play on the desktop</button>':''}<button class="big" id="again">Try again</button></div></div></div>`;
+  $('#again').onclick=()=>{S=null;startScreen();};
+  const f=$('#free');if(f)f.onclick=()=>{$('#overlay').className='hide';$('#overlay').innerHTML='';S.freePlay=true;go('desktop');toast('Free play! Your score is saved. Click "Show result" any time to see it again.','good');};
+}
+$('#btnSubmit').onclick=()=>{if(S&&S.screen==='desktop')modal('Finish & submit?',S.usb==='plugged'||!S.verified?'Before you submit: '+[S.usb==='plugged'?'the USB is still plugged in':'',!S.verified?'you haven\'t checked This PC yet':''].filter(Boolean).join(' and ')+'. Submit anyway?':'Submit your work and see your score?',[{label:'Cancel'},{label:'Submit',pri:true,fn:finish}]);};
+$('#btnEnd').onclick=()=>{if(S&&S.ended){showResult();return;}if(S&&!S.ended)modal('End this attempt?','Your score will be computed from what you finished so far.',[{label:'Keep working'},{label:'End attempt',pri:true,fn:finish}]);};
+
+$('#btnSnd').onclick=()=>{SOUND=!SOUND;$('#btnSnd').textContent=SOUND?'🔊':'🔇';};
+startScreen();
+scaleScreen();
+</script>
+</body>
+</html>
