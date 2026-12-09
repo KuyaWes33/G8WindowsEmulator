@@ -356,23 +356,23 @@ table.res td.n{text-align:right;white-space:nowrap}
 .slide-in{animation:si .42s cubic-bezier(.2,.8,.2,1) both}
 .pop-in{animation:pi .2s ease-out both}
 .pl{opacity:0;animation:fi .15s ease forwards}
-.blink{animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.blink{animation:bl 1.2s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}
 #screen.crt-on #scrInner{animation:crton .55s ease-out}
-@keyframes crton{0%{transform-origin:center;filter:brightness(3);clip-path:inset(49.6% 0 49.6% 0)}40%{clip-path:inset(49% 0 49% 0);filter:brightness(2)}100%{clip-path:inset(0 0 0 0);filter:none}}
+@keyframes crton{0%{transform-origin:center;opacity:.2;clip-path:inset(49.6% 0 49.6% 0)}40%{clip-path:inset(49% 0 49% 0);opacity:.6}100%{clip-path:inset(0 0 0 0);opacity:1}}
 #screen.crt-off #scrInner{animation:crtoff .38s ease-in forwards}
-@keyframes crtoff{0%{clip-path:inset(0 0 0 0);filter:none}60%{clip-path:inset(49.5% 0 49.5% 0);filter:brightness(3)}100%{clip-path:inset(50% 50% 50% 50%);filter:brightness(4);opacity:0}}
+@keyframes crtoff{0%{clip-path:inset(0 0 0 0);opacity:1}60%{clip-path:inset(49.5% 0 49.5% 0);opacity:.6}100%{clip-path:inset(50% 50% 50% 50%);opacity:0}}
 #monLed{position:absolute;right:22px;bottom:7px;width:6px;height:6px;border-radius:50%;background:#c78a1d;box-shadow:0 0 4px #c78a1d}
 #monLed.on{background:#3aa0ff;box-shadow:0 0 6px #3aa0ff}
 #fan{position:absolute;left:120px;top:84px;width:26px;height:26px;border-radius:50%;border:2px solid #444;background:#111;overflow:hidden}
 #fan i{position:absolute;inset:2px;border-radius:50%;background:conic-gradient(#666 0 40deg,transparent 40deg 90deg,#666 90deg 130deg,transparent 130deg 180deg,#666 180deg 220deg,transparent 220deg 270deg,#666 270deg 310deg,transparent 310deg)}
 #fan.run i{animation:sp var(--fs,.6s) linear infinite}
 #hddLed{position:absolute;right:52px;top:82px;width:8px;height:4px;border-radius:2px;background:#332a10}
-#hddLed.busy{animation:hdd .5s steps(2) infinite}
-@keyframes hdd{0%{background:#ffb300;box-shadow:0 0 5px #ffb300}50%{background:#332a10;box-shadow:none}}
+#hddLed.busy{animation:hdd 1.6s ease-in-out infinite}
+@keyframes hdd{0%,100%{background:#ffb300;box-shadow:0 0 4px #ffb300}50%{background:#7a5a10;box-shadow:none}}
 .hddlbl{position:absolute;right:46px;top:90px;font-size:7px;color:#777}
 .port .stick.plugin{animation:plug .35s cubic-bezier(.3,1.4,.6,1)}
 @keyframes plug{from{transform:rotate(180deg) translateY(22px);opacity:.4}to{transform:rotate(180deg)}}
-.stick.reading .body::after{content:"";position:absolute;right:4px;top:3px;width:4px;height:4px;border-radius:50%;background:#4dff7a;animation:hdd .35s steps(2) infinite}
+.stick.reading .body::after{content:"";position:absolute;right:4px;top:3px;width:4px;height:4px;border-radius:50%;background:#4dff7a;animation:hdd 1.6s ease-in-out infinite}
 #keys button.pressed{transform:translateY(2px);box-shadow:none;background:#ffe9a8}
 #toast{transform:translate(-50%,-12px)}#toast.show{transform:translate(-50%,0);transition:opacity .25s,transform .25s}
 .expl{animation:pi .22s ease-out}
@@ -608,6 +608,10 @@ details.steplog .sl div{padding:2px 0;border-bottom:1px dotted #e3e3e3}
 details.steplog .sl span{display:inline-block;width:48px;color:#888}
 details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--ok)}
 @media print{details.steplog .sl{max-height:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .wspin i{opacity:1!important}.wspin i:nth-child(n+2){display:none}
+}
 </style>
 </head>
 <body>
@@ -1200,6 +1204,7 @@ SCR.bios={
   },
   mount(r){
     const D=S.data;
+    {const g=r.querySelector('.bdlg'),k=g?g.querySelector('.bt').textContent:null;if(g&&D._lastDlg===k)g.classList.remove('pop-in');D._lastDlg=k;}
     r.querySelectorAll('.tabs span').forEach(e=>e.onclick=()=>{if(D.pop||D.dlg)return;D.tab=+e.dataset.t;D.stack=[];D.sel=-1;render();});
     r.querySelectorAll('.row.it').forEach(e=>{e.onclick=()=>{if(D.pop||D.dlg)return;const i=+e.dataset.i;if(!selectable(bItems()[i]))return;D.sel=i;render();};e.ondblclick=()=>{if(!D.pop&&!D.dlg)this.key('Enter');};});
     r.querySelectorAll('.plist div').forEach(e=>{e.onclick=()=>{D.pop.sel=+e.dataset.p;render();};e.ondblclick=()=>this.key('Enter');});
@@ -1775,12 +1780,12 @@ function openLaptop(){
   if(S.usb==='plugged'){toast(T('Unplug the USB from the customer\'s PC first, then use it on the laptop.','Tanggalin muna ang USB sa PC ng customer, saka gamitin sa laptop.'),'bad');return;}
   RF=RF||{iso:null,scheme:'MBR',label:'',busy:false,pct:0,status:'READY'};
   RF.status='READY';RF.pct=0;
-  $('#overlay').className='';renderLaptop();
+  $('#overlay').className='';renderLaptop(true);
   log('Opened the technician laptop (USB plugged into the laptop).');
 }
-function renderLaptop(){
+function renderLaptop(first){
   const o=$('#overlay');const iso=RF.iso;const tgt=RF.scheme==='GPT'?'UEFI (non CSM)':'BIOS (or UEFI-CSM)';
-  o.innerHTML=`<div class="laptop pop-in"><div class="lscreen"><div class="lbar">🧰 ${T('Technician laptop','Technician laptop')} — ${T('the USB is plugged in here','dito naka-plug ang USB')}<span class="lx" id="lClose">✕ ${T('Close laptop','Isara ang laptop')}</span></div>
+  o.innerHTML=`<div class="laptop${first?' pop-in':''}"><div class="lscreen"><div class="lbar">🧰 ${T('Technician laptop','Technician laptop')} — ${T('the USB is plugged in here','dito naka-plug ang USB')}<span class="lx" id="lClose">✕ ${T('Close laptop','Isara ang laptop')}</span></div>
     <div class="lbody"><div class="rufus"><div class="rt">💾 Rufus 4.6</div><div class="rb">
       <div class="rh">Drive Properties</div>
       <label>Device</label><select disabled><option>USB Flash Drive (E:) [32 GB]</option></select>
@@ -1838,7 +1843,9 @@ function rufusRun(opts){
       beep(1300,.08);beep(1700,.1,.12);
       log(`Made a bootable USB with Rufus: ${iso.f}, ${scheme} (${scheme==='GPT'?'UEFI':'BIOS/CSM'})${opts.req?', TPM/Secure Boot check removed':''}${opts.msa?', online account requirement removed':''}.`,scheme==='GPT'&&iso.good&&iso.ver===S.ver?'good':'');
     }
-    const l=$('.laptop');if(l)renderLaptop();
+    if(!$('.laptop'))return;
+    if(RF.busy){const bar=$('.laptop .rprog i'),txt=$('.laptop .rprog span');if(bar)bar.style.width=RF.pct+'%';if(txt)txt.textContent=RF.status;}
+    else renderLaptop();
   },200);
 }
 
@@ -1928,6 +1935,7 @@ function loadDriverDlg(){
     return h;
   }
   function getNode(path){const t=tree.find(x=>x.key===path[0]);let n=t&&t.tree;for(let i=1;i<path.length&&n;i++)n=n[path[i]];return n;}
+  let drawn=false;
   function draw(){
     let inner;
     if(found){
@@ -1938,8 +1946,9 @@ function loadDriverDlg(){
       inner=`<p style="margin-top:0">To install the device driver needed to access your hard drive, insert the installation media containing the driver files, and then click OK.</p><p style="font-size:12.5px;color:#555">Note: The installation media can be a CD, DVD, or USB flash drive.</p>
         <div id="ldBrowse" style="display:${S.data.ldBrowse?'block':'none'}"><b style="font-size:13px">Browse for Folder</b><div class="ftree" style="height:170px">${tree.map(t=>nodeHTML(t.key,[t.key],t.label,0,t.tree)).join('')}</div></div>`;
     }
-    box.innerHTML=`<div class="d pop-in" style="width:560px"><div class="tb">Load driver</div><div class="m" style="display:block">${inner}<div class="oerr" id="lde"></div></div>
+    box.innerHTML=`<div class="d${drawn?'':' pop-in'}" style="width:560px"><div class="tb">Load driver</div><div class="m" style="display:block">${inner}<div class="oerr" id="lde"></div></div>
       <div class="b">${found?'<button id="ldBack">Back</button><button class="pri" id="ldNext">Next</button>':'<button id="ldBr">Browse</button><button class="pri" id="ldOk">OK</button>'}<button id="ldC">Cancel</button></div></div>`;
+    drawn=true;
     box.querySelector('#ldC').onclick=()=>{box.remove();S.data.ldBrowse=false;};
     box.querySelectorAll('.fti[data-p]').forEach(e=>e.onclick=()=>{sel=e.dataset.p.split('|');draw();});
     const br=box.querySelector('#ldBr');if(br)br.onclick=()=>{S.data.ldBrowse=true;draw();};
