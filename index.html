@@ -61,6 +61,9 @@ button{font-family:inherit}
 #keys button{min-width:38px;height:30px;border-radius:5px;border:1px solid #9a9a9a;background:linear-gradient(#fff,#e3e3e3);box-shadow:0 2px 0 #aaa;font-size:12px;font-weight:600;cursor:pointer;padding:0 6px}
 #keys button:active{transform:translateY(2px);box-shadow:none}
 #keys .cap{font-size:11px;color:#7b7464}
+#keys .kbinfo{font-size:12.5px;color:#4a4536;text-align:center;line-height:1.5;background:#fff;border:1px solid #d8d2c0;border-radius:8px;padding:8px 14px}
+#keys .lastkey{font-size:12px;color:#7b7464;padding:3px 10px;border-radius:6px;transition:background .6s}
+#keys .lastkey.hit{background:#ffe9a8;transition:none}
 
 /* ---------- side panel ---------- */
 #side{width:340px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
@@ -612,6 +615,17 @@ details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .wspin i{opacity:1!important}.wspin i:nth-child(n+2){display:none}
 }
+.junkpay{text-align:left;font-size:12.5px}
+.junkpay label{display:block;margin-top:5px;font-weight:600;font-size:11.5px;flex:1}
+.junkpay input{width:100%;padding:5px 6px;border:1px solid #c9a400;border-radius:3px;font-size:13px;margin-top:2px}
+.jbadge{font-size:10px;color:#1f7a3a;text-align:center;margin:8px 0 0;font-weight:700}
+.hacked{background:radial-gradient(ellipse at 50% 30%,#3a0b0b,#140303 70%);color:#f3d6d6;display:flex;align-items:center;justify-content:center;text-align:center}
+.hk{max-width:640px}.hk h1{font-size:28px;margin:6px 0 12px;color:#ff8a80;letter-spacing:1px}.hk p{font-size:15px;line-height:1.5}
+.hkfiles{font-family:Consolas,monospace;font-size:13px;color:#d9a3a3;margin-top:10px}
+.hkd{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.hkdb{background:#fff;color:#111;width:620px;max-height:560px;overflow:auto;border-radius:10px;padding:18px 22px;text-align:left;font-size:13.5px;line-height:1.45;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.hkdb h2{margin:0 0 8px;font-size:20px;color:#1f6b3a}.hkdb ul{margin:4px 0 8px;padding-left:20px}
+.hkn{background:#eef6f0;border:1px solid #9fd0ab;padding:6px 10px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -646,9 +660,8 @@ details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--
           <div id="pwrLed"></div>
         </div>
         <div id="keys">
-          <div class="cap">Keyboard: click a key, or use your real keyboard (arrows, Enter, Esc, F-keys, + / −)</div>
-          <div class="row"><button data-k="Esc">Esc</button><button data-k="F1">F1</button><button data-k="F2">F2</button><button data-k="F8">F8</button><button data-k="F9">F9</button><button data-k="F10">F10</button><button data-k="F11">F11</button><button data-k="F12">F12</button><button data-k="Del">Del</button><button data-k="ShiftF10" title="Command Prompt in Windows Setup">Shift+F10</button></div>
-          <div class="row"><button data-k="Left">←</button><button data-k="Up">↑</button><button data-k="Down">↓</button><button data-k="Right">→</button><button data-k="Minus">−</button><button data-k="Plus">+</button><button data-k="Enter" style="min-width:80px">Enter ↵</button><button data-k="Win" title="Windows key">⊞ Win</button></div>
+          <div class="kbinfo">⌨️ <b>Use your real keyboard.</b><br>F-keys, Del, Esc, arrows, Enter, + / −, Shift+F10<br><small>Laptops: you may need to hold <b>Fn</b> for F-keys.</small></div>
+          <div class="lastkey">Last key: <b id="lastKey">—</b></div>
         </div>
       </div>
     </section>
@@ -927,11 +940,13 @@ function modal(title,msg,buttons){
 /* ---------------- keyboard ---------------- */
 const KEYMAP={F1:'F1',F2:'F2',F8:'F8',F9:'F9',F10:'F10',F11:'F11',F12:'F12',Delete:'Del',Escape:'Esc',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Enter:'Enter',
   '+':'Plus','=':'Plus','-':'Minus','_':'Minus',PageUp:'Plus',PageDown:'Minus',Tab:'Tab',Meta:'Win',OS:'Win'};
-function flashKey(k){const b=document.querySelector(`#keys button[data-k="${k}"]`);if(b){b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),160);}}
+function flashKey(k){const e=$('#lastKey');if(!e)return;e.textContent={ShiftF10:'Shift+F10',Plus:'+',Minus:'−',Up:'↑',Down:'↓',Left:'←',Right:'→',Win:'⊞ Win'}[k]||k;e.parentElement.classList.remove('hit');void e.offsetWidth;e.parentElement.classList.add('hit');}
+let lastSF10=0;document.addEventListener('contextmenu',e=>{if(Date.now()-lastSF10<600)e.preventDefault();});
+window.addEventListener('beforeunload',e=>{if(S&&!S.ended){e.preventDefault();e.returnValue='';}});
 document.addEventListener('keydown',e=>{
   if(!S||!S.on||(S.ended&&!S.freePlay))return;
   if(!$('#overlay').classList.contains('hide'))return;
-  if(e.shiftKey&&e.key==='F10'){e.preventDefault();flashKey('ShiftF10');if(cmdAllowed())openCmd();return;}
+  if(e.shiftKey&&e.key==='F10'){lastSF10=Date.now();e.preventDefault();flashKey('ShiftF10');if(cmdAllowed())openCmd();return;}
   const k=KEYMAP[e.key];if(!k)return;
   const tag=(e.target.tagName||'').toLowerCase();
   if((tag==='input'||tag==='select'||tag==='textarea')&&!/^F\d/.test(k))return;
@@ -1888,7 +1903,7 @@ function bootDefault(){
 }
 function bootDisk(){
   S.bootedFrom='disk';
-  if(S.installStage===0&&S.diskOS==='old'){go('desktop');return;}
+  if(S.installStage===0&&S.diskOS==='old'){go(S.flags.hacked?'hacked':'desktop',S.flags.hacked?{dismissed:true}:{});return;}
   if(S.installStage===1){
     if(S.flags.oobeStarted){go('o-wait',{next:'o-region',msg:'Just a moment…'});return;}
     if(S.flags.grDone){go('gettingready',{phase:2});return;}
@@ -2546,11 +2561,66 @@ function fakeApp(body,k){
     zoom:'<div style="text-align:center;padding-top:60px"><h3>Zoom Workplace</h3><button class="pri">Join a meeting</button> <button>Sign in</button></div>'}[k];
   body.innerHTML=`<div style="height:100%">${c}</div>`;
 }
-function cleanerApp(body){
-  body.style.width='380px';
-  body.innerHTML=`<div class="junk"><h3>🧽 FREE PC Cleaner PRO</h3><p style="color:#c00;font-size:18px"><b>3,482 PROBLEMS FOUND!</b></p><p>Your PC is in DANGER. Buy PRO now for only ₱1,999!!!</p><button class="pri">FIX NOW</button> <button>Later</button><p style="font-size:11px;color:#666">${T('(This is junk software that came with a free download. A clean install removes it.)','(Junk software ito na kasama sa libreng download. Matatanggal ito ng clean install.)')}</p></div>`;
-  body.querySelectorAll('button').forEach(b=>b.onclick=()=>toast(T('Don\'t buy it! This is exactly why we are reformatting.','Huwag bilhin! Kaya nga tayo nagre-reformat.')));
+function cleanerApp(body,w){
+  body.style.width='400px';
+  const home=()=>{
+    body.innerHTML=`<div class="junk"><h3>🧽 FREE PC Cleaner PRO</h3><p style="color:#c00;font-size:18px"><b>3,482 PROBLEMS FOUND!</b></p><p>Your PC is in DANGER!! Virus, trojans and spyware detected. Fix it NOW before your files are DELETED!</p><button class="pri" id="jFix">FIX NOW</button> <button id="jLater">Later</button></div>`;
+    body.querySelector('#jFix').onclick=payPage;
+    body.querySelector('#jLater').onclick=()=>{body.querySelector('.junk').insertAdjacentHTML('beforeend',`<p style="color:#c00;font-weight:700">Are you SURE? Your PC may be DESTROYED!</p><button id="jClose">Close anyway</button>`);
+      body.querySelector('#jLater').remove();body.querySelector('#jClose').onclick=()=>{if(!S.flags.scamClosed){S.flags.scamClosed=1;good('Closed the scam popup without clicking FIX NOW.');}closeWin(w);};};
+  };
+  const payPage=()=>{
+    log('Clicked FIX NOW in the "FREE PC Cleaner" popup.','bad');
+    let left=299;
+    const fld=(id,l,ph,extra='')=>`<label>${l}<input id="${id}" type="text" autocomplete="off" spellcheck="false" placeholder="${ph}" ${extra}></label>`;
+    body.innerHTML=`<div class="junk junkpay"><h3>🧽 Activate PC Cleaner PRO</h3>
+      <p style="margin:2px 0 8px">Only <s>₱4,999</s> <b style="color:#c00">₱1,999</b> today! ⏰ Offer ends in <b id="jT">04:59</b></p>
+      ${fld('jN','Full name','Juan Dela Cruz')}${fld('jE','Email','name@email.com')}${fld('jM','Mobile number','09XX XXX XXXX')}
+      ${fld('jC','Card number','XXXX XXXX XXXX XXXX','inputmode="numeric" maxlength="23"')}
+      <div style="display:flex;gap:8px">${fld('jX','Expiry','MM/YY','maxlength="5"')}${fld('jV','CVV','123','inputmode="numeric" maxlength="4"')}</div>
+      <div class="oerr" id="jErr"></div>
+      <button class="pri" id="jPay" style="width:100%;margin-top:6px">🔒 PAY &amp; FIX MY PC</button>
+      <p class="jbadge">✔ 100% SAFE ✔ SECURED BY SSL ✔ TRUSTED BY 10,000,000 USERS</p></div>`;
+    winEvery(w,1000,()=>{left=Math.max(0,left-1);const e=body.querySelector('#jT');if(e)e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');});
+    body.querySelector('#jPay').onclick=()=>{
+      const ins=[...body.querySelectorAll('input')];
+      const empty=ins.some(x=>!x.value.trim());
+      ins.forEach(x=>{x.value='';});            /* nothing typed is kept, logged or sent anywhere */
+      if(empty){body.querySelector('#jErr').textContent='Please complete all fields to fix your PC.';return;}
+      body.querySelector('.junk').innerHTML='<h3>Processing payment…</h3><div class="w11prog"><i id="jP" style="width:0%"></i></div><p style="font-size:12px">Do not close this window.</p>';
+      let p=0;const t=winEvery(w,120,()=>{p+=6;const b=body.querySelector('#jP');if(b)b.style.width=Math.min(100,p)+'%';if(p>=100){clearInterval(t);getHacked();}});
+    };
+  };
+  home();
 }
+function getHacked(){
+  S.flags.hacked=true;
+  mistake('scam','Clicked a fake "FIX NOW" popup and typed personal and credit card details into a scam app. The customer\'s PC got ransomware.',5,{once:true});
+  const u=S.fs['C:']&&S.fs['C:'].Users&&S.fs['C:'].Users.Customer;
+  if(u)for(const f in u){const o={};for(const n in u[f])o[n+'.locked']=u[f][n];u[f]=o;}
+  go('hacked');
+}
+SCR.hacked={
+  html:()=>`<div class="scr hacked"><div class="hk"><div style="font-size:56px">💀</div><h1>YOUR FILES HAVE BEEN ENCRYPTED</h1>
+    <p>All your documents, photos and databases are locked. Your card details have been sent to our server.</p>
+    <p>To get your files back, send <b>₱25,000</b> in gift cards within <b id="hkT">47:59:59</b>.<br>After that, your files will be deleted forever.</p>
+    <div class="hkfiles">${['Desktop','Documents','Pictures'].map(f=>`📄 ${f}\\*.locked`).join('<br>')}</div></div>
+    ${S.data.dismissed?'':`<div class="hkd"><div class="hkdb pop-in"><h2>🎓 ${T('Simulation: you were scammed','Simulation: na-scam ka')}</h2>
+      <p>${T('That "PC Cleaner" was fake. In real life, the person behind it would now have the name, number and credit card you typed, and the PC is locked by <b>ransomware</b>.','Peke ang "PC Cleaner" na iyon. Sa totoong buhay, hawak na ng scammer ang pangalan, numero at credit card na tinype mo, at naka-lock ang PC dahil sa <b>ransomware</b>.')}</p>
+      <b>${T('Red flags you could have spotted:','Mga palatandaan na dapat napansin mo:')}</b>
+      <ul>${[T('A program you never installed says thousands of problems were found.','May program na hindi mo in-install na nagsasabing libo-libo ang problema.'),
+        T('Scary words and urgency: DANGER, DESTROYED, "offer ends in 4:59".','Nakakatakot na salita at pagmamadali: DANGER, DESTROYED, "offer ends in 4:59".'),
+        T('It asks for card details just to "fix" the PC.','Humihingi ng card details para lang "ayusin" ang PC.'),
+        T('Fake trust badges ("100% SAFE") and no real company name.','Pekeng badge ("100% SAFE") at walang totoong pangalan ng kumpanya.')].map(x=>'<li>'+x+'</li>').join('')}</ul>
+      <p class="hkn">🔒 ${T('This simulator did not save or send anything you typed. Never type real names, card numbers or passwords into a popup.','Walang na-save o naipadala ang simulator na ito sa tinype mo. Huwag kailanman mag-type ng totoong pangalan, card number o password sa popup.')}</p>
+      <p>${T('What a technician does now: turn the PC off and reformat. Files that were not backed up yet are locked and lost.','Gagawin ng technician ngayon: i-off ang PC at mag-reformat. Ang mga file na hindi pa naba-backup ay naka-lock at nawala na.')}</p>
+      <div style="text-align:right"><button class="w11btn pri" id="hkOk">${T('I understand','Naiintindihan ko')}</button></div></div></div>`}</div>`,
+  mount(r){
+    const b=r.querySelector('#hkOk');if(b)b.onclick=()=>{S.data.dismissed=true;render();};
+    if(S.data.started)return;S.data.started=true;log('The PC is locked by ransomware.','bad');
+    let s=47*3600+59*60+59;every(1000,()=>{s--;const e=$('#hkT');if(e)e.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;});
+  }
+};
 function notepadApp(body){
   body.innerHTML='<div class="npm">File&nbsp;&nbsp; Edit&nbsp;&nbsp; View</div><textarea class="np" spellcheck="false" placeholder="Type here…">'+esc(S.notepad||'')+'</textarea>';
   const t=body.querySelector('textarea');t.oninput=()=>S.notepad=t.value;setTimeout(()=>t.focus(),0);
@@ -2866,7 +2936,7 @@ function keepDone(){return S.ticket.keep.every(f=>(S.bk[f]||[]).length>=USERFILE
 function blSafe(){return S.blKey.print||S.blKey.usbFile;}
 function prepTodo(){
   const t=S.ticket,a=[];
-  if(!S.scope.prep)return a;
+  if(!S.scope.prep||S.flags.hacked)return a;
   t.keep.forEach(f=>{if((S.bk[f]||[]).length<USERFILES[f].length)a.push(T(`Back up <b>${f}</b>: File Explorer → <b>${f}</b> → <b>Select all</b> → <b>Copy to BACKUP (D:)</b>.`,`I-backup ang <b>${f}</b>: File Explorer → <b>${f}</b> → <b>Select all</b> → <b>Copy to BACKUP (D:)</b>.`));});
   if(!S.flags.edSeen)a.push(T('Open <b>Settings → About</b> and note the Windows <b>edition</b> (Home or Pro).','Buksan ang <b>Settings → About</b> at tandaan ang Windows <b>edition</b> (Home o Pro).'));
   if(t.bitlocker&&!blSafe())a.push(T('Open <b>Settings → BitLocker</b> → <b>Back up your recovery key</b>. <b>Print</b> it, or save it to the USB (but make the bootable USB first, because Rufus erases the USB!).','Buksan ang <b>Settings → BitLocker</b> → <b>Back up your recovery key</b>. I-<b>print</b> ito, o i-save sa USB (pero gawin muna ang bootable USB, dahil binubura ng Rufus ang USB!).'));
@@ -2980,6 +3050,8 @@ function hint(){
   if(sc==='o-privacy')return T('Turn <b>OFF</b> Advertising ID and Tailored experiences, then <b>Accept</b>.','I-<b>OFF</b> ang Advertising ID at Tailored experiences, saka <b>Accept</b>.');
   if(sc==='o-cortana')return T('Click <b>Not now</b>.','I-click ang <b>Not now</b>.');
   if(sc==='o-final')return T('Almost done…','Malapit na…');
+  if(sc==='hacked')return T('The scam locked this PC. Read the message, then turn the PC <b>off</b> with the power button. The reformat removes the malware. Then continue: make the USB and install Windows.','Na-lock ng scam ang PC. Basahin ang mensahe, saka i-<b>off</b> ang PC gamit ang power button. Matatanggal ng reformat ang malware. Saka magpatuloy: gawin ang USB at i-install ang Windows.');
+  if(sc==='desktop'&&curOS()==='old'&&S.wins&&S.wins.some(x=>x.app==='cleaner'))return T('⚠️ A popup appeared. Read it carefully before you click anything. Did the customer install this? Is it asking for money or personal details?','⚠️ May lumabas na popup. Basahin muna nang mabuti bago mag-click. In-install ba ito ng customer? Humihingi ba ito ng pera o personal na impormasyon?');
   if(sc==='desktop'&&curOS()==='old'){
     const a=prepTodo();
     if(a.length)return T('This is the customer\'s <b>old Windows</b>. Prepare before you wipe it:','Ito ang <b>lumang Windows</b> ng customer. Maghanda bago burahin:')+'<br>'+a.map(x=>'• '+x).join('<br>');
@@ -3043,7 +3115,7 @@ function startScreen(){
     <label class="chk"><input type="checkbox" id="sPrep" checked><span><b>🧰 ${T('Preparation','Preparation')}</b><span class="why">${T('Back up files in the old Windows, check the edition, save the BitLocker key, make the USB with Rufus.','I-backup ang files sa lumang Windows, alamin ang edition, i-save ang BitLocker key, gumawa ng USB gamit ang Rufus.')}</span></span></label>
     <label class="chk"><input type="checkbox" id="sAfter" checked><span><b>🛠 ${T('After-install tasks','After-install tasks')}</b><span class="why">${T('Drivers, Wi-Fi, Windows Update, activation, drive letter, rename, antivirus, apps, restore point.','Drivers, Wi-Fi, Windows Update, activation, drive letter, rename, antivirus, apps, restore point.')}</span></span></label>
     <label class="chk"><input type="checkbox" id="sHic" checked><span><b>🧩 ${T('Realistic problems','Makatotohanang problema')}</b><span class="why">${T('The customer\'s PC may have a surprise: a missing storage driver, BitLocker, or a wrong BIOS setting.','Maaaring may sorpresa ang PC ng customer: kulang na storage driver, BitLocker, o maling BIOS setting.')}</span></span></label>
-    <p class="muted" style="margin-top:12px">${T('Tip: use the on-screen keys for F-keys if your browser catches them. A full job takes about 30 to 40 minutes. Untick a part to make it shorter.','Tip: gamitin ang on-screen keys para sa F-keys kung sinasalo ito ng browser. Mga 30 hanggang 40 minuto ang buong trabaho. Alisin ang check sa isang bahagi para umikli.')}</p>
+    <p class="muted" style="margin-top:12px">${T('Tip: press the keys on your real keyboard (on laptops, hold Fn for F-keys). A full job takes about 30 to 40 minutes. Untick a part to make it shorter.','Tip: pindutin ang mga key sa totoong keyboard (sa laptop, i-hold ang Fn para sa F-keys). Mga 30 hanggang 40 minuto ang buong trabaho. Alisin ang check sa isang bahagi para umikli.')}</p>
     <div style="text-align:right;margin-top:10px"><button class="big" id="go">Start ➜</button></div></div></div>`;
   $('#sLang').onclick=()=>{setLang(LANG==='en'?'fil':'en');};
   $('#go').onclick=()=>{
