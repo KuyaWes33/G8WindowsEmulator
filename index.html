@@ -626,6 +626,10 @@ details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--
 .hkdb{background:#fff;color:#111;width:620px;max-height:560px;overflow:auto;border-radius:10px;padding:18px 22px;text-align:left;font-size:13.5px;line-height:1.45;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .hkdb h2{margin:0 0 8px;font-size:20px;color:#1f6b3a}.hkdb ul{margin:4px 0 8px;padding-left:20px}
 .hkn{background:#eef6f0;border:1px solid #9fd0ab;padding:6px 10px;border-radius:6px}
+.pb{background:#10142a;padding:8px;color:#dfe7ff;user-select:none}
+.pbhd{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}.pbhd b{color:#ffd76a}
+.pb canvas{display:block;margin:0 auto;border:2px solid #2d3a6a;border-radius:6px}
+.pbhelp{font-size:11px;color:#9fb0d8;text-align:center;margin-top:6px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -2290,6 +2294,7 @@ const APPS={
   notepad:{name:'Notepad',icon:'📝',os:'both',init:notepadApp},
   mines:{name:'Mines',icon:'💣',os:'new',init:minesApp},
   snake:{name:'Snake',icon:'🐍',os:'new',init:snakeApp},
+  pinball:{name:'Pinball',icon:'🎱',os:'new',init:pinballApp},
   cleaner:{name:'FREE PC Cleaner',icon:'🧽',os:'old',init:cleanerApp}
 };
 function appsFor(os){return Object.keys(APPS).filter(k=>APPS[k].os===os||APPS[k].os==='both');}
@@ -2301,10 +2306,10 @@ SCR.desktop={
   html(){
     const os=curOS(),w11=os==='new'&&S.ver==='11';
     const icons=os==='old'?[['bin','🗑️','Recycle Bin'],['pc','💻','This PC'],['cleaner','🧽','FREE PC Cleaner']]
-      :[['bin','🗑️','Recycle Bin'],['pc','💻','This PC'],['mines','💣','Mines'],['snake','🐍','Snake'],...S.post.apps.map(k=>['app_'+k,APPLIST[k].icon,APPLIST[k].name])];
+      :[['bin','🗑️','Recycle Bin'],['pc','💻','This PC'],['mines','💣','Mines'],['snake','🐍','Snake'],['pinball','🎱','Pinball'],...S.post.apps.map(k=>['app_'+k,APPLIST[k].icon,APPLIST[k].name])];
     const pinned=os==='old'?['pc','settings','notepad']:['pc','settings','devmgr','diskmgmt','security'];
     return `<div class="scr ${w11?'desk11':'desk10'} ${os==='old'?'oldos':''}" id="dsk">
-      <div id="dicons">${icons.map((x,i)=>`<div class="dicon" ${x[0]==='pc'?'id="tpc"':''} data-app="${x[0]}" style="top:${14+i*82}px"><div class="g">${x[1]}</div>${x[2]}</div>`).join('')}</div>
+      <div id="dicons">${icons.map((x,i)=>`<div class="dicon" ${x[0]==='pc'?'id="tpc"':''} data-app="${x[0]}" style="top:${14+(i%6)*82}px;left:${14+Math.floor(i/6)*92}px"><div class="g">${x[1]}</div>${x[2]}</div>`).join('')}</div>
       ${os==='old'?`<div class="oldbanner">🐢 ${T('Customer\'s OLD Windows 10','Lumang Windows 10 ng customer')} ${esc(S.ticket.edition)} · ${T('slow, full of junk','mabagal, maraming junk')}</div>`:''}
       ${!activated()?'<div class="wmark">Activate Windows<br><small>Go to Settings to activate Windows.</small></div>':''}
       <div id="wins"></div><div id="startm" class="startm ${w11?'s11':'s10'}"></div><div id="flyout" class="flyout"></div>
@@ -2849,6 +2854,105 @@ function sysprotApp(body,w){
 }
 
 /* ---- games (from v3) ---- */
+/* ---- Pinball: "Galaxy Run" (original table) ---- */
+function pinballApp(body,w){
+  const W=400,H=600,R=8,G=0.28,STEPS=6,MAXV=19;
+  body.style.width='300px';
+  body.innerHTML=`<div class="pb"><div class="pbhd"><span>🎱 GALAXY RUN</span><span>Score <b id="pbS">0</b></span><span>Ball <b id="pbB">1</b>/3</span><span>Best <b id="pbH">0</b></span></div>
+    <canvas width="${W}" height="${H}" style="width:${W*0.68}px;height:${H*0.68}px"></canvas>
+    <div class="pbhelp">Hold &amp; release <b>Space</b>: launch<br><b>← / Z</b> left flipper · <b>→ / M</b> right flipper</div></div>`;
+  const cv=body.querySelector('canvas'),cx=cv.getContext('2d');
+  /* table geometry */
+  const seg=(x1,y1,x2,y2,o={})=>Object.assign({x1,y1,x2,y2},o);
+  const walls=[
+    seg(12,470,12,130),seg(12,130,40,62),seg(40,62,100,22),seg(100,22,300,22),seg(300,22,355,40),seg(355,40,392,90),seg(392,90,392,600),
+    seg(366,600,366,160),                                   // plunger lane inner wall
+    seg(12,470,112,538),seg(366,470,263,538),               // lower slopes to flippers
+    seg(12,470,12,600),
+    seg(62,380,62,440),seg(62,440,100,478),                 // left slingshot frame
+    seg(316,380,316,440),seg(316,440,278,478),              // right slingshot frame
+    seg(150,40,150,78),seg(200,40,200,78),seg(250,40,250,78) // top lane guides
+  ];
+  const slings=[seg(62,380,100,478,{kick:1,glow:0}),seg(316,380,278,478,{kick:1,glow:0})];
+  const bumpers=[{x:150,y:170,r:20,glow:0},{x:245,y:165,r:20,glow:0},{x:198,y:238,r:20,glow:0}];
+  const lanes=[{x:125,l:'S'},{x:175,l:'T'},{x:225,l:'A'},{x:275,l:'R'}].map(o=>Object.assign(o,{y:58,on:false}));
+  const posts=[{x:112,y:538},{x:263,y:538}];
+  const mkFlip=(px,py,rest,up,side)=>({px,py,len:58,rest,up,a:rest,w:0,side,held:false});
+  const flips=[mkFlip(112,538,0.52,-0.5,'L'),mkFlip(263,538,Math.PI-0.52,Math.PI+0.5,'R')];
+  let ball,score=0,balls=1,best=0,state='ready',charge=0,charging=false,msg='Hold Space, then let go to launch',msgT=0,raf=0,lastT=0,bonusMult=1;
+  try{best=+localStorage.getItem('wrs_pinball')||0;}catch(e){}
+  const newBall=()=>{ball={x:379,y:560,vx:0,vy:0,inLane:true};charge=0;state='ready';};
+  const reset=()=>{score=0;balls=1;bonusMult=1;lanes.forEach(l=>l.on=false);newBall();msg='Hold Space, then let go to launch';msgT=180;hud();};
+  const hud=()=>{const q=s=>body.querySelector(s);if(!q('#pbS'))return;q('#pbS').textContent=score.toLocaleString();q('#pbB').textContent=Math.min(balls,3);q('#pbH').textContent=best.toLocaleString();};
+  const add=n=>{score+=n*bonusMult;if(score>best){best=score;try{localStorage.setItem('wrs_pinball',best);}catch(e){}}hud();};
+  function closest(s,x,y){const dx=s.x2-s.x1,dy=s.y2-s.y1,L=dx*dx+dy*dy;let t=((x-s.x1)*dx+(y-s.y1)*dy)/L;t=Math.max(0,Math.min(1,t));return {x:s.x1+t*dx,y:s.y1+t*dy};}
+  function bounce(nx,ny,e,svx=0,svy=0){let rvx=ball.vx-svx,rvy=ball.vy-svy;const vn=rvx*nx+rvy*ny;if(vn<0){rvx-=(1+e)*vn*nx;rvy-=(1+e)*vn*ny;}ball.vx=rvx+svx;ball.vy=rvy+svy;}
+  function hitSeg(s,rad,e){
+    const p=closest(s,ball.x,ball.y);let dx=ball.x-p.x,dy=ball.y-p.y;const d=Math.hypot(dx,dy);
+    if(d>=R+rad||d===0)return false;dx/=d;dy/=d;ball.x=p.x+dx*(R+rad);ball.y=p.y+dy*(R+rad);bounce(dx,dy,e);return {nx:dx,ny:dy};
+  }
+  function step(){
+    const dt=1/STEPS;
+    flips.forEach(f=>{const tgt=f.held?f.up:f.rest,sp=(f.held?0.42:0.22)*dt;const old=f.a;
+      if(Math.abs(tgt-f.a)<=sp)f.a=tgt;else f.a+=Math.sign(tgt-f.a)*sp;f.w=(f.a-old)*STEPS;});
+    if(state!=='play')return;
+    ball.vy+=G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+    for(const s of walls)hitSeg(s,0,0.45);
+    for(const p of posts){const dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy);if(d<R+4&&d>0){ball.x=p.x+dx/d*(R+4);ball.y=p.y+dy/d*(R+4);bounce(dx/d,dy/d,0.4);}}
+    for(const s of slings){const h=hitSeg(s,0,0.5);if(h&&Math.hypot(ball.vx,ball.vy)>1.5){const nx=s===slings[0]?0.9:-0.9;ball.vx+=nx*5;ball.vy-=4;s.glow=1;add(50);}}
+    for(const b of bumpers){const dx=ball.x-b.x,dy=ball.y-b.y,d=Math.hypot(dx,dy);
+      if(d<R+b.r&&d>0){const nx=dx/d,ny=dy/d;ball.x=b.x+nx*(R+b.r);ball.y=b.y+ny*(R+b.r);bounce(nx,ny,0.5);ball.vx+=nx*5.5;ball.vy+=ny*5.5;b.glow=1;add(100);}}
+    for(const f of flips){
+      const tx=f.px+Math.cos(f.a)*f.len,ty=f.py+Math.sin(f.a)*f.len;const s={x1:f.px,y1:f.py,x2:tx,y2:ty};
+      const p=closest(s,ball.x,ball.y);let dx=ball.x-p.x,dy=ball.y-p.y;const d=Math.hypot(dx,dy),fr=6;
+      if(d<R+fr&&d>0){dx/=d;dy/=d;ball.x=p.x+dx*(R+fr);ball.y=p.y+dy*(R+fr);
+        const svx=-f.w*(p.y-f.py),svy=f.w*(p.x-f.px);bounce(dx,dy,0.25,svx,svy);}
+    }
+    for(const l of lanes)if(!l.on&&Math.abs(ball.x-l.x)<14&&Math.abs(ball.y-l.y)<12){l.on=true;add(250);
+      if(lanes.every(x=>x.on)){add(5000);bonusMult=Math.min(5,bonusMult+1);msg=`STAR complete! Bonus x${bonusMult}`;msgT=150;lanes.forEach(x=>x.on=false);}}
+    if(ball.x>366&&ball.y>160)ball.inLane=true;else if(ball.inLane&&ball.x<366)ball.inLane=false;
+    const v=Math.hypot(ball.vx,ball.vy);if(v>MAXV){ball.vx*=MAXV/v;ball.vy*=MAXV/v;}
+    if(ball.inLane&&ball.x>366&&ball.y>=556&&ball.vy>=0){ball.x=379;ball.y=560;ball.vx=ball.vy=0;state='ready';msg='Launch again';msgT=90;}
+    if(ball.y>H+R*2){balls++;if(balls>3){state='over';msg='GAME OVER · Enter = new game';msgT=99999;log(`Pinball: game over, score ${score.toLocaleString()}.`);}else{newBall();msg='Ball '+balls;msgT=90;}hud();}
+  }
+  function draw(){
+    const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1a3a');g.addColorStop(1,'#1d0f3d');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    cx.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++){const x=(i*97)%W,y=(i*151)%430+30;cx.fillRect(x,y,1.5,1.5);}
+    cx.save();cx.globalAlpha=.18;cx.fillStyle='#7fb2ff';cx.beginPath();cx.arc(198,330,70,0,7);cx.fill();cx.restore();
+    cx.fillStyle='rgba(255,255,255,.35)';cx.font='bold 20px Segoe UI';cx.textAlign='center';cx.fillText('GALAXY RUN',198,338);
+    cx.font='11px Segoe UI';cx.fillText('x'+bonusMult+' BONUS',198,356);
+    cx.lineCap='round';cx.strokeStyle='#8fb6ff';cx.lineWidth=4;cx.beginPath();walls.forEach(s=>{cx.moveTo(s.x1,s.y1);cx.lineTo(s.x2,s.y2);});cx.stroke();
+    slings.forEach(s=>{cx.strokeStyle=`rgb(${255},${150+60*s.glow},${80+80*s.glow})`;cx.lineWidth=6;cx.beginPath();cx.moveTo(s.x1,s.y1);cx.lineTo(s.x2,s.y2);cx.stroke();s.glow=Math.max(0,s.glow-0.06);});
+    lanes.forEach(l=>{cx.fillStyle=l.on?'#ffd76a':'rgba(255,215,106,.18)';cx.beginPath();cx.arc(l.x,l.y,9,0,7);cx.fill();cx.fillStyle=l.on?'#3a2a00':'#ffd76a';cx.font='bold 11px Segoe UI';cx.fillText(l.l,l.x,l.y+4);});
+    bumpers.forEach(b=>{const k=b.glow;cx.fillStyle=`rgb(${40+60*k},${120+50*k},${220})`;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.strokeStyle='#cfe0ff';cx.lineWidth=3;cx.stroke();
+      cx.fillStyle='#fff';cx.font='bold 10px Segoe UI';cx.fillText('100',b.x,b.y+4);b.glow=Math.max(0,b.glow-0.05);});
+    posts.forEach(p=>{cx.fillStyle='#cfe0ff';cx.beginPath();cx.arc(p.x,p.y,4,0,7);cx.fill();});
+    flips.forEach(f=>{cx.strokeStyle='#ff9f43';cx.lineWidth=12;cx.beginPath();cx.moveTo(f.px,f.py);cx.lineTo(f.px+Math.cos(f.a)*f.len,f.py+Math.sin(f.a)*f.len);cx.stroke();
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(f.px,f.py,3,0,7);cx.fill();});
+    cx.fillStyle='#555';cx.fillRect(370,568,18,30);cx.fillStyle='#c33';cx.fillRect(370,568+charge*0.9,18,6);
+    const bg=cx.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,R);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#9aa3ad');cx.fillStyle=bg;cx.beginPath();cx.arc(ball.x,ball.y,R,0,7);cx.fill();
+    if(msgT>0){msgT--;cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(40,400,300,30);cx.fillStyle='#ffd76a';cx.font='bold 14px Segoe UI';cx.fillText(msg,190,420);}
+  }
+  function loop(t){
+    if(!cv.isConnected){return;}
+    if(!lastT)lastT=t;let n=Math.min(4,Math.round((t-lastT)/16.67)||1);lastT=t;
+    if(charging&&state==='ready')charge=Math.min(30,charge+0.6*n);
+    for(let k=0;k<n*STEPS;k++)step();
+    draw();raf=requestAnimationFrame(loop);
+  }
+  const L={ArrowLeft:0,z:0,Z:0,ArrowRight:1,m:1,M:1,'/':1};
+  const mine=()=>S&&S.focusWin===w.id&&w.el.style.display!=='none';
+  const kd=e=>{if(!mine())return;
+    if(e.key in L){flips[L[e.key]].held=true;e.preventDefault();}
+    else if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();if(state==='ready')charging=true;}
+    else if(e.key==='Enter'&&state==='over'){reset();}};
+  const ku=e=>{if(e.key in L){flips[L[e.key]].held=false;}
+    else if((e.key===' '||e.key==='ArrowDown')&&charging){charging=false;if(state==='ready'&&mine()){ball.vy=-(8+charge*0.4);ball.vx=0;state='play';charge=0;}}};
+  document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
+  reset();hud();raf=requestAnimationFrame(loop);
+  return {onKey(){},destroy(){cancelAnimationFrame(raf);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);},_test:{flips,get ball(){return ball;},get state(){return state;},get score(){return score;}}};
+}
+
 function minesApp(body,w){
   const LV={Easy:[9,9,10],Medium:[16,16,40]};
   let lv='Easy',R,C,M,mine,num,open,flag,started,over,secs,tm=null;
@@ -3061,7 +3165,7 @@ function hint(){
   if(sc==='desktop'){
     const a=afterTodo();
     if(a.length)return T('🎉 Windows is installed! Now the after-install tasks:','🎉 Naka-install na ang Windows! Ngayon ang after-install tasks:')+'<br>'+a.slice(0,3).map(x=>'• '+x).join('<br>')+(a.length>3?`<br><small>${T(`(+${a.length-3} more after these)`,`(+${a.length-3} pa pagkatapos nito)`)}</small>`:'');
-    return T('🎉 All done! Click <b>Finish &amp; Submit</b> (top right).<br><br>🎮 Bonus: press the <b>Windows key</b> and play <b>Mines</b> or <b>Snake</b>.','🎉 Tapos na! I-click ang <b>Finish &amp; Submit</b> (kanan sa itaas).<br><br>🎮 Bonus: pindutin ang <b>Windows key</b> at laruin ang <b>Mines</b> o <b>Snake</b>.');
+    return T('🎉 All done! Click <b>Finish &amp; Submit</b> (top right).<br><br>🎮 Bonus: press the <b>Windows key</b> and play <b>Mines</b>, <b>Snake</b> or <b>Pinball</b>.','🎉 Tapos na! I-click ang <b>Finish &amp; Submit</b> (kanan sa itaas).<br><br>🎮 Bonus: pindutin ang <b>Windows key</b> at laruin ang <b>Mines</b>, <b>Snake</b> o <b>Pinball</b>.');
   }
   return '';
 }
