@@ -114,6 +114,24 @@ table.res th{background:#dfeee4}
 table.res td.n{text-align:right;white-space:nowrap}
 .banner{padding:10px 12px;border-radius:8px;margin:10px 0;font-weight:600}
 .banner.bad{background:#fbe3e1;color:var(--bad);border:1px solid #e6a49f}
+.ptseal{display:flex;gap:18px;align-items:center;margin:14px 0;padding:14px;border:2px solid #b8962e;border-radius:12px;background:linear-gradient(135deg,#fffaf0,#f6eed3)}
+.ptseal .ring{flex:none;width:150px;height:150px;border-radius:50%;background:repeating-conic-gradient(#1f5a33 0 6deg,#2e7d4a 6deg 12deg);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #d4af37,0 0 0 7px #1f5a33}
+.ptseal .core{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#fff8dc 0,#f1dc8f 100%);border:3px double #1f5a33;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#1f5a33;line-height:1.15}
+.ptseal .core b{font-size:14px;letter-spacing:.5px}
+.ptseal .core span{font-size:10.5px;font-weight:800;margin-top:3px;color:#a8221a}
+.ptseal .core small{font-size:9px}
+.ptseal.early .ring{background:repeating-conic-gradient(#6b6b6b 0 6deg,#8a8a8a 6deg 12deg);box-shadow:0 0 0 4px #bbb,0 0 0 7px #6b6b6b}
+.ptseal .ptinfo{font-size:13.5px;line-height:1.55;min-width:0}
+.ptseal .ptt{font-weight:800;color:#1f5a33;text-transform:uppercase;letter-spacing:.6px;font-size:13px}
+.ptseal .ptcode{font-family:Consolas,monospace;font-size:16px;font-weight:700;background:#fff;border:2px dashed #b8962e;padding:4px 10px;border-radius:6px;display:inline-block;margin:4px 0;letter-spacing:.5px}
+.banner.nopt{background:#eee;color:#555;border:1px solid #ccc}
+.linkbtn{background:none;border:none;color:var(--green);text-decoration:underline;cursor:pointer;font-size:13.5px;padding:0}
+#rubric{display:none;position:fixed;top:74px;right:14px;width:440px;max-width:calc(100vw - 28px);max-height:calc(100vh - 92px);overflow:auto;background:var(--paper);border:2px solid var(--gold);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:12px 14px;z-index:40}
+#rubric.show{display:block}
+#rubric .rubhd{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--green-d)}
+#rubric .rubhd button{border:none;background:#e9e3cf;border-radius:6px;width:30px;height:28px;cursor:pointer;font-size:14px}
+#rubric table.res{font-size:12.5px}
+#hint .rubtog{background:var(--green);color:#fff;border:none;border-radius:7px;padding:7px 12px;cursor:pointer;font-weight:600}
 .banner.ok{background:#e2f3e6;color:var(--ok);border:1px solid #9fd0ab}
 .score{font-size:42px;font-weight:800;color:var(--green)}
 .code{font-family:Consolas,monospace;font-size:18px;background:#fff;border:2px dashed var(--gold);padding:6px 12px;border-radius:6px;display:inline-block}
@@ -286,11 +304,15 @@ table.res td.n{text-align:right;white-space:nowrap}
 .o11{background:radial-gradient(ellipse at 20% 0%,#25406f 0%,#0e1b38 60%,#0a1226 100%);color:#fff}
 .o11 .card{position:absolute;left:50px;top:40px;width:860px;height:520px;background:#fff;color:#1b1b1b;border-radius:10px;display:flex;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);padding:0}
 .o11 .card .art{width:330px;background:linear-gradient(160deg,#e9f1fb,#d4e4f8);display:flex;align-items:center;justify-content:center;font-size:120px}
-.o11 .card .cnt{flex:1;padding:44px 40px 90px;position:relative;overflow:auto}
+.o11 .card .cnt{flex:1;min-width:0;padding:34px 40px 22px;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.o11 .card .cb{flex:1;min-height:0;overflow-y:auto;padding-right:8px}
+.o11 .card .tog{padding:5px 0}
+.o11 .card .tog small{line-height:1.3}
+.o11 .card .cf{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;border-top:1px solid #eee;margin-top:6px}
 .o11 .card h1{font-size:26px;font-weight:600;margin:0 0 8px;line-height:1.25}
 .o11 .card .sub{color:#444;font-size:14px;margin:0 0 14px;line-height:1.45}
-.o11 .card .btns{position:absolute;right:30px;bottom:26px;display:flex;gap:10px}
-.o11 .card .bl{position:absolute;left:40px;bottom:32px;font-size:13.5px}
+.o11 .card .btns{display:flex;gap:10px;flex:none}
+.o11 .card .bl{font-size:13.5px;min-width:0}
 .olist{border:1px solid #ddd;border-radius:6px;max-height:220px;overflow:auto;font-size:14px}
 .olist div{padding:8px 12px;cursor:pointer}
 .olist div:hover{background:#f0f5fb}
@@ -306,7 +328,7 @@ table.res td.n{text-align:right;white-space:nowrap}
 .o10{background:#0b2f5c;color:#fff}
 .o10 h1{position:absolute;left:0;right:0;top:70px;text-align:center;font-weight:300;font-size:34px;margin:0}
 .o10 .sub{position:absolute;left:150px;right:150px;top:125px;text-align:center;font-size:15px;opacity:.9;line-height:1.5}
-.o10 .body{position:absolute;left:250px;right:250px;top:180px}
+.o10 .body{position:absolute;left:250px;right:250px;top:180px;bottom:92px;overflow-y:auto;padding-right:6px}
 .o10 .olist{border-color:#4a6c96;background:rgba(255,255,255,.04)}
 .o10 .olist div:hover{background:rgba(255,255,255,.12)}
 .o10 .olist div.sel{background:#1f6fc5}
@@ -476,7 +498,7 @@ table.res td.n{text-align:right;white-space:nowrap}
 .skhd{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
 .sk .skhelp{color:#9bb}
 #pwrLed.sleep{animation:slp 2s ease-in-out infinite}@keyframes slp{50%{opacity:.15}}
-@media print{#app,#toast{display:none!important}#overlay{position:static;background:none;padding:0}.panel{max-height:none;box-shadow:none}.panel button{display:none}}
+@media print{#app,#toast,#rubric{display:none!important}#overlay{position:static;background:none;padding:0}.panel{max-height:none;box-shadow:none}.panel button{display:none}}
 /* ---------- v4 ---------- */
 .langbtn{background:#fff;border:1px solid #bbb;border-radius:6px;padding:5px 10px;cursor:pointer;font-weight:600}
 #laptopCard button{width:100%;padding:9px;border-radius:8px;border:0;background:var(--green);color:#fff;font-weight:700;cursor:pointer;font-size:14px}
@@ -626,6 +648,63 @@ details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--
 .hkdb{background:#fff;color:#111;width:620px;max-height:560px;overflow:auto;border-radius:10px;padding:18px 22px;text-align:left;font-size:13.5px;line-height:1.45;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .hkdb h2{margin:0 0 8px;font-size:20px;color:#1f6b3a}.hkdb ul{margin:4px 0 8px;padding-left:20px}
 .hkn{background:#eef6f0;border:1px solid #9fd0ab;padding:6px 10px;border-radius:6px}
+/* playing cards (Solitaire, Tongits) */
+.pc{width:5em;height:7em;font-size:12.4px;background:#fff;border:1px solid #9a9a9a;border-radius:.5em;color:#1a1a1a;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.3);user-select:none;flex:none;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+.pc.red{color:#c8102e}
+.pc .tl,.pc .br{position:absolute;font-size:1.05em;line-height:.95;text-align:center;font-weight:700}
+.pc .tl{left:.28em;top:.2em}.pc .br{right:.28em;bottom:.2em;transform:rotate(180deg)}
+.pc .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.2em}
+.pc .mid .ace{font-size:1.35em}
+.pc .mid .fc{display:flex;flex-direction:column;align-items:center;font-size:.62em;font-weight:800;line-height:1;border:.12em solid currentColor;border-radius:.25em;padding:.25em .35em;background:#fbf3dc}
+.pc .mid .fc small{font-size:.8em}
+.pc.back{background:repeating-linear-gradient(45deg,#1f5a33 0 .35em,#2e7d4a .35em .7em);border:.3em solid #fff;box-shadow:0 0 0 1px #888}
+.pc.back i{position:absolute;inset:.3em;border:1px solid #d4af37;border-radius:.3em}
+.pslot{position:absolute;width:62px;height:87px;border:2px dashed rgba(255,255,255,.35);border-radius:6px;box-sizing:border-box;color:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.sol{background:#2c6e47;width:560px;user-select:none}
+.solbar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#1f4f33;color:#fff;font-size:12.5px}
+.solbar button,.solbar select{font-size:12px;padding:3px 8px;border-radius:5px;border:1px solid #9cb;background:#eef5ee;cursor:pointer;color:#111}
+.solst{margin-left:auto}
+.soltab{position:relative;height:430px;overflow:hidden}
+.soltab .pc{position:absolute}
+.soltab .pc.mv{cursor:grab}.soltab .pc.drag{box-shadow:0 8px 18px rgba(0,0,0,.45);cursor:grabbing}
+.soltab [data-z=stock]{cursor:pointer}
+.solhelp{font-size:11.5px;color:#d7eadc;padding:3px 8px 6px}
+.solwin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:900}
+.solwin>div{background:#fff;border-radius:10px;padding:16px 22px;text-align:center;color:#111}
+.solwin h3{margin:0 0 6px}.solwin button{font-size:13px;padding:6px 14px;border-radius:6px;border:none;background:var(--green);color:#fff;cursor:pointer}
+.tg{width:740px;background:#245c3c;color:#fff;position:relative;user-select:none;font-size:12.5px}
+.tgbar{display:flex;gap:12px;align-items:center;background:#173d28;padding:5px 8px}.tgsp{flex:1}
+.tgbar button{font-size:11.5px;padding:3px 8px;border-radius:5px;border:1px solid #9cb;background:#eef5ee;cursor:pointer;color:#111}
+.tgmid{display:grid;grid-template-columns:172px 1fr 172px;gap:8px;padding:8px;height:206px}
+.topp{background:rgba(0,0,0,.18);border-radius:8px;padding:6px;overflow:auto;border:2px solid transparent}.topp.on{border-color:#ffd76a}
+.tnm{font-size:13px}.tsc{float:right;color:#ffd76a}.tst{font-size:11px;opacity:.85;margin:2px 0 4px}
+.tbacks{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.pc.mini{font-size:6.6px}
+.tmeld{display:inline-flex;padding:2px;border-radius:5px;margin:2px 4px 2px 0;vertical-align:top}
+.tmeld .pc.mini+.pc.mini{margin-left:-17px}
+.tmeld.can{cursor:pointer;outline:2px dashed rgba(255,215,106,.7)}.tmeld.can:hover{background:rgba(255,215,106,.25)}
+.tcenter{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tpiles{display:flex;gap:26px}
+.tpile{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
+.tpile .pc{font-size:10px}.tpile .pslot{position:relative;width:50px;height:70px}
+.tpile.can{cursor:pointer}.tpile.can .pc{box-shadow:0 0 0 3px #ffd76a}
+.tnote{background:rgba(0,0,0,.25);border-radius:6px;padding:5px 8px;text-align:center;min-height:30px;max-width:360px;font-size:12px}.tnote.bad{background:#7a1f1f}
+.tturn{font-weight:700;color:#ffd76a}
+.tmine{padding:4px 10px;min-height:56px;display:flex;align-items:center;flex-wrap:wrap;gap:2px;background:rgba(0,0,0,.12)}.tlbl{font-size:11.5px;margin-right:8px;opacity:.9}
+.tmine .muted{color:#cfe3d6}
+.thand{display:flex;justify-content:center;gap:3px;padding:14px 8px 6px;min-height:78px}
+.thand .pc{font-size:9.4px;cursor:pointer;transition:transform .1s}.thand .pc.sel{transform:translateY(-10px);box-shadow:0 0 0 2px #ffd76a}
+.thand.on{background:rgba(255,215,106,.08)}
+.tbtns{display:flex;gap:6px;align-items:center;padding:6px 10px 8px;background:#173d28}
+.tbtns button{font-size:12px;padding:5px 10px;border-radius:6px;border:none;background:#ffd76a;color:#3a2a00;font-weight:700;cursor:pointer}.tbtns button:disabled{opacity:.4;cursor:default}
+.tpts{margin-left:auto;font-size:12px}
+.tgover,.tgrules{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:5}
+.tgover>div,.tgrules>div{background:#fff;color:#111;border-radius:10px;padding:14px 18px;max-width:620px;max-height:92%;overflow:auto}
+.tgover h3,.tgrules h3{margin:0 0 6px}
+.tgover button,.tgrules button{font-size:13px;padding:6px 14px;border-radius:6px;border:none;background:var(--green);color:#fff;cursor:pointer;font-weight:600}
+.tgrules ul{font-size:12.5px;padding-left:18px;line-height:1.45}
+.tgover table.res td{vertical-align:middle;font-size:12px}
+.tgover .pc.mini+.pc.mini{margin-left:-14px}.tgover td{white-space:nowrap}.tgover td .pc{display:inline-block;vertical-align:middle}
 .pb{background:#10142a;padding:8px;color:#dfe7ff;user-select:none}
 .pbhd{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;white-space:nowrap;gap:8px}.pbhd b{color:#ffd76a}
 .pb canvas{display:block;margin:0 auto;border:2px solid #2d3a6a;border-radius:6px}
@@ -641,8 +720,8 @@ details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--
     <div class="pill" id="pStudent">—</div>
     <div class="pill">Mode: <b id="pMode">—</b></div>
     <div class="pill">⏱ <b id="pTime">00:00</b></div>
-    <div class="pill">Mistakes: <b id="pMist">0</b></div>
-    <button id="btnLang" class="ghost" title="English / Filipino">🌐 EN</button><button id="btnSnd" class="ghost" title="Sound on/off">🔊</button><button id="btnEnd" class="ghost">End attempt</button>
+    <div class="pill" id="pMistPill">Mistakes: <b id="pMist">0</b></div>
+    <button id="btnLang" class="ghost" title="English / Filipino">🌐 EN</button><button id="btnSnd" class="ghost" title="Sound on/off">🔊</button><button id="btnRub" class="ghost" style="display:none" title="Show or hide the rubric">📋 Rubric</button><button id="btnEnd" class="ghost">End attempt</button>
     <button id="btnSubmit" disabled>Finish &amp; Submit</button>
   </div>
   <div id="main">
@@ -674,8 +753,8 @@ details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--
       <div class="card" id="hint"></div>
       <div class="card" id="laptopCard"><h3>💻 Technician laptop</h3><button id="btnLaptop">💻 Open laptop (Rufus)</button><div id="usbStatus"></div></div>
       <div class="card" id="mission"></div>
-      <div class="card"><h3>Activity log</h3><div id="log"></div></div>
-      <div class="card">
+      <div class="card" id="logCard"><h3>Activity log</h3><div id="log"></div></div>
+      <div class="card" id="glossCard">
         <details class="gl"><summary>📖 Technician's glossary</summary>
           <dl>
             <dt>Bootable USB</dt><dd>A flash drive that holds the Windows installer, so the PC can start (boot) from it instead of the hard disk.</dd>
@@ -699,6 +778,7 @@ details.steplog .sl .bad{color:var(--bad)}details.steplog .sl .good{color:var(--
   </div>
 </div>
 <div id="overlay"></div>
+<div id="rubric"></div>
 <div id="toast"></div>
 
 <script>
@@ -765,10 +845,12 @@ function mistake(key,text,pts,opts={}){
   S.mk[key]=(S.mk[key]||0)+1;
   S.mistakes.push({key,text,pts,critical:!!opts.critical});
   log((opts.critical?'CRITICAL: ':'Mistake: ')+text,'bad');
-  toast((opts.critical?'⛔ ':'⚠️ ')+text,'bad');
+  if(!isPT())toast((opts.critical?'⛔ ':'⚠️ ')+text,'bad');
   updateTop();
 }
 function good(msg){log(msg,'good');}
+const isPT=()=>!!S&&S.mode==='pt';
+function modeName(m){return m==='practice'?'Practice':m==='pt'?'Performance Task':'Assessment';}
 let toastT;
 function toast(msg,cls=''){const t=$('#toast');t.textContent=msg;t.className='show '+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.className=cls,3200);}
 function elapsed(){if(!S)return '00:00';const s=Math.floor(((S.endT||Date.now())-S.start)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
@@ -777,7 +859,9 @@ function elapsed(){if(!S)return '00:00';const s=Math.floor(((S.endT||Date.now())
 function updateTop(){
   if(!S)return;
   $('#pStudent').textContent=S.info.name+' · '+S.info.section;
-  $('#pMode').textContent=S.mode==='practice'?'Practice':'Assessment';
+  $('#pMode').textContent=modeName(S.mode);
+  $('#pMistPill').style.display=isPT()?'none':'';$('#btnRub').style.display=isPT()?'':'none';
+  $('#logCard').style.display=isPT()?'none':'';$('#glossCard').style.display=isPT()?'none':'';
   $('#pMist').textContent=S.mistakes.length;
   $('#btnSubmit').disabled=!(S.screen==='desktop'&&S.installStage>=2)||S.ended;
   $('#btnEnd').textContent=S.ended?'Show result':'End attempt';
@@ -1544,8 +1628,8 @@ SCR.restartcd={
 function oobeNext(from){const f=oobeFlow();go(f[f.indexOf(from)+1]);}
 function oobe({icon,title,sub='',body='',buttons=[],left=''}){
   if(S.ver==='11'){
-    return `<div class="scr o11"><div class="card"><div class="art">${icon}</div><div class="cnt"><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}${body}
-      ${left?`<div class="bl">${left}</div>`:''}<div class="btns">${buttons.map(b=>`<button class="w11btn ${b.pri?'pri':''}" id="${b.id}" ${b.dis?'disabled':''}>${b.label}</button>`).join('')}</div></div></div></div>`;
+    return `<div class="scr o11"><div class="card"><div class="art">${icon}</div><div class="cnt"><div class="cb"><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}${body}</div>
+      <div class="cf">${left?`<div class="bl">${left}</div>`:'<span></span>'}<div class="btns">${buttons.map(b=>`<button class="w11btn ${b.pri?'pri':''}" id="${b.id}" ${b.dis?'disabled':''}>${b.label}</button>`).join('')}</div></div></div></div></div>`;
   }
   return `<div class="scr o10"><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}<div class="body">${body}</div>
     ${left?`<div class="bl">${left}</div>`:''}<div class="btns">${buttons.map(b=>`<button class="o10btn ${b.pri?'':'sec'}" id="${b.id}" ${b.dis?'disabled':''}>${b.label}</button>`).join('')}</div></div>`;
@@ -1771,7 +1855,7 @@ function missionHTML(){
       `Lagyan ng <b>drive letter</b> ang Data partition (Disk Management). Palitan ang pangalan ng PC sa <code>${m.devName}</code>. I-on ang <b>virus protection</b>. I-install ang <b>${t.apps.map(a=>APPLIST[a].name).join('</b> at <b>')}</b> mula sa <code>D:\\Tech Toolkit\\Installers</code>. Gumawa ng <b>restore point</b>.`));
   }
   li.push(T('Remove the USB, check <b>This PC</b>, then click <b>Finish &amp; Submit</b>.','Tanggalin ang USB, tingnan ang <b>This PC</b>, saka i-click ang <b>Finish &amp; Submit</b>.'));
-  if(t.hiccup!=='none'&&t.hiccup!=='bitlocker')li.push(`<span style="color:#b3261e">🧩 ${T('This PC may have a hidden BIOS or driver problem. Expect a surprise!','Maaaring may nakatagong problema sa BIOS o driver ang PC na ito. Maghanda!')}</span>`);
+  if(!isPT()&&t.hiccup!=='none'&&t.hiccup!=='bitlocker')li.push(`<span style="color:#b3261e">🧩 ${T('This PC may have a hidden BIOS or driver problem. Expect a surprise!','Maaaring may nakatagong problema sa BIOS o driver ang PC na ito. Maghanda!')}</span>`);
   return `<h3>🧾 ${T('Work order','Work order')} ${esc(t.no)}</h3>
   <p style="margin:0 0 8px;font-size:13px"><b>${esc(t.customer)}:</b> <i>"${esc(T(t.complaint.en,t.complaint.fil))}"</i></p>
   <ol>${li.map(x=>`<li>${x}</li>`).join('')}</ol>`;
@@ -1780,6 +1864,7 @@ function updateSide(){
   if(!S)return;
   const h=$('#hint');
   if(S.mode==='practice'){h.className='card';h.innerHTML=`<h3>💡 ${T('What to do now','Ano ang gagawin ngayon')}</h3>`+hint();}
+  else if(isPT()){h.className='card assess pt';h.innerHTML=`<h3>📝 Performance Task</h3>${T('No hints, no tips, no live feedback. Follow the work order below and show what you can do.','Walang hints, tips, o feedback. Sundin ang work order sa ibaba at ipakita ang kaya mo.')}<div style="margin-top:8px"><button class="rubtog">📋 ${T('Show / hide rubric','Ipakita / itago ang rubric')}</button></div>`;h.querySelector('.rubtog').onclick=e=>{e.currentTarget.blur();toggleRubric();};}
   else{h.className='card assess';h.innerHTML=`<h3>🔒 Assessment mode</h3>${T('No hints. Follow the work order below and use what you learned.','Walang hints. Sundin ang work order sa ibaba at gamitin ang natutunan mo.')}`;}
   $('#mission').innerHTML=missionHTML();
   const lc=$('#laptopCard');if(lc)lc.style.display=S.scope.prep?'':'none';
@@ -2296,6 +2381,8 @@ const APPS={
   mines:{name:'Mines',icon:'💣',os:'new',init:minesApp},
   snake:{name:'Snake',icon:'🐍',os:'new',init:snakeApp},
   pinball:{name:'Pinball',icon:'🎱',os:'new',init:pinballApp},
+  solitaire:{name:'Solitaire',icon:'♠️',os:'new',init:solitaireApp},
+  tongits:{name:'Tongits',icon:'🃏',os:'new',init:tongitsApp},
   cleaner:{name:'FREE PC Cleaner',icon:'🧽',os:'old',init:cleanerApp}
 };
 function appsFor(os){return Object.keys(APPS).filter(k=>APPS[k].os===os||APPS[k].os==='both');}
@@ -2307,7 +2394,7 @@ SCR.desktop={
   html(){
     const os=curOS(),w11=os==='new'&&S.ver==='11';
     const icons=os==='old'?[['bin','🗑️','Recycle Bin'],['pc','💻','This PC'],['cleaner','🧽','FREE PC Cleaner']]
-      :[['bin','🗑️','Recycle Bin'],['pc','💻','This PC'],['mines','💣','Mines'],['snake','🐍','Snake'],['pinball','🎱','Pinball'],...S.post.apps.map(k=>['app_'+k,APPLIST[k].icon,APPLIST[k].name])];
+      :[['bin','🗑️','Recycle Bin'],['pc','💻','This PC'],['mines','💣','Mines'],['snake','🐍','Snake'],['pinball','🎱','Pinball'],['solitaire','♠️','Solitaire'],['tongits','🃏','Tongits'],...S.post.apps.map(k=>['app_'+k,APPLIST[k].icon,APPLIST[k].name])];
     const pinned=os==='old'?['pc','settings','notepad']:['pc','settings','devmgr','diskmgmt','security'];
     return `<div class="scr ${w11?'desk11':'desk10'} ${os==='old'?'oldos':''}" id="dsk">
       <div id="dicons">${icons.map((x,i)=>`<div class="dicon" ${x[0]==='pc'?'id="tpc"':''} data-app="${x[0]}" style="top:${14+(i%6)*82}px;left:${14+Math.floor(i/6)*92}px"><div class="g">${x[1]}</div>${x[2]}</div>`).join('')}</div>
@@ -2747,7 +2834,7 @@ function devmgrApp(body,w){
       if(arr[0]==='D:'&&!S.blUnlocked){wdlg(w,'Update Drivers','The location is not accessible. Drive D: is locked by BitLocker.',[{l:'Close'}]);return;}
       const target=[...DRVROOT,d.dir];
       const ok=arr.length<=target.length&&arr.every((x,i)=>x.toLowerCase()===target[i].toLowerCase())&&(sub||arr.length===target.length);
-      if(!ok){wdlg(w,'Update Drivers',`Windows could not find drivers for your device in <b>${esc(pathStr)}</b>.<br><small>${T('Tip: browse to D:\\Tech Toolkit\\Drivers (MYKEL B660) with "Include subfolders" ticked.','Tip: piliin ang D:\\Tech Toolkit\\Drivers (MYKEL B660) at naka-check ang "Include subfolders".')}</small>`,[{l:'Close'}]);return;}
+      if(!ok){wdlg(w,'Update Drivers',`Windows could not find drivers for your device in <b>${esc(pathStr)}</b>.${isPT()?'':`<br><small>${T('Tip: browse to D:\\Tech Toolkit\\Drivers (MYKEL B660) with "Include subfolders" ticked.','Tip: piliin ang D:\\Tech Toolkit\\Drivers (MYKEL B660) at naka-check ang "Include subfolders".')}</small>`}`,[{l:'Close'}]);return;}
     }
     const pr=wdlg(w,'Update Drivers',`Installing drivers…<div class="w11prog"><i id="dpb" style="width:0%"></i></div>`,[]);
     let p=0;const t=winEvery(w,90,()=>{p+=8;const b=pr.querySelector('#dpb');if(b)b.style.width=Math.min(100,p)+'%';if(p<100)return;clearInterval(t);pr.remove();
@@ -2857,7 +2944,7 @@ function sysprotApp(body,w){
 /* ---- games (from v3) ---- */
 /* ---- Pinball: "Galaxy Run" (original table) ---- */
 function pinballApp(body,w){
-  const W=400,H=600,R=8,G=0.28,STEPS=6,MAXV=19;
+  const W=400,H=600,R=8,G=0.28,STEPS=6,MAXV=19,PT0=568,LX=379;
   body.style.width='300px';
   body.innerHTML=`<div class="pb"><div class="pbhd"><span>Score <b id="pbS">0</b></span><span>Ball <b id="pbB">1</b>/3</span><span>Best <b id="pbH">0</b></span></div>
     <div class="pbm"><span id="pbR">Cadet</span> · <span id="pbM"></span></div>
@@ -2876,6 +2963,7 @@ function pinballApp(body,w){
     seg(12,470,112,538),seg(366,470,263,538),seg(12,470,12,600),
     seg(62,380,62,440),seg(62,440,100,478),seg(316,380,316,440),seg(316,440,278,478),
     seg(150,40,150,78),seg(200,40,200,78),seg(250,40,250,78),
+    seg(62,250,62,295),                                       // spinner lane guide
     seg(62,295,110,343),seg(318,283,263,337)                  // mid rails (Wes's lines)
   ];
   /* curved rubber kicker in the top-left corner (Wes's arc) */
@@ -2886,28 +2974,42 @@ function pinballApp(body,w){
   const slings=[seg(62,380,100,478,{glow:0,dir:1}),seg(316,380,278,478,{glow:0,dir:-1})];
   const bumpers=[{x:150,y:170,r:20},{x:245,y:165,r:20},{x:198,y:238,r:20},{x:138,y:403,r:17},{x:238,y:403,r:17}].map(b=>Object.assign(b,{glow:0}));
   const lanes=[{x:125,l:'S'},{x:175,l:'T'},{x:225,l:'A'},{x:275,l:'R'}].map(o=>Object.assign(o,{y:58,on:false}));
-  const drops=[215,245,275].map(y=>({x:348,y,down:false}));
+  const drops=[215,245,275].map((y,i)=>({x:348,y,n:i+1,down:false}));
   const hole={x:46,y:218,r:13};
   const comet={x:200,y:118,r:10,glow:0};
-  const posts=[{x:112,y:538},{x:263,y:538}];
+  const posts=[{x:112,y:538},{x:263,y:538},{x:150,y:78},{x:200,y:78},{x:250,y:78},{x:62,y:250}];
+  const gate={x:318,y1:22,y2:50,sw:0};
+  const spin={x1:14,x2:60,y:272,ang:0,w:0,last:0};
+  const inl=[{x:54,y:489,on:false},{x:321,y:490,on:false}];
   const mkFlip=(px,py,rest,up)=>({px,py,len:58,rest,up,a:rest,w:0,held:false});
   const flips=[mkFlip(112,538,0.52,-0.5),mkFlip(263,538,Math.PI-0.52,Math.PI+0.5)];
   const RANKS=['Cadet','Ensign','Lieutenant','Commander','Captain','Admiral'];
-  const MISS=[{t:'Hit the bumpers',k:'bump',n:15},{t:'Light S-T-A-R',k:'star',n:1},{t:'Knock down the 3 targets',k:'drop',n:1},{t:'Fly into the Black Hole',k:'hole',n:1},{t:'Hit the moving comet',k:'comet',n:3},{t:'Start MULTIBALL',k:'multi',n:1}];
+  const MISS=[{t:'Hit the bumpers',k:'bump',n:15},{t:'Light S-T-A-R',k:'star',n:1},{t:'Spin the spinner',k:'spin',n:15},{t:'Knock down the 3 targets',k:'drop',n:1},
+    {t:'Fly into the Black Hole',k:'hole',n:1},{t:'Light both inlanes',k:'inl',n:1},{t:'Hit the moving comet',k:'comet',n:3},{t:'Start MULTIBALL',k:'multi',n:1}];
+  /* where each mission's arrow insert sits on the playfield: x, y, angle (0 = pointing up) */
+  const ARROWS={bump:[[198,282,0]],star:[[200,100,0]],spin:[[37,312,0]],drop:[[318,245,Math.PI/2]],hole:[[80,240,-Math.PI/3]],inl:[[54,462,Math.PI],[321,462,Math.PI]],comet:[[200,146,0]],multi:[[80,240,-Math.PI/3]]};
   /* ---------- game state ---------- */
-  let balls=[],ready=true,score=0,ballNo=1,best=0,over=false,charge=0,charging=false,msg='',msgT=0,raf=0,lastT=0,fc=0;
+  let balls=[],score=0,ballNo=1,best=0,over=false,charge=0,charging=false,msg='',msgT=0,raf=0,lastT=0,fc=0;
   let mult=1,lockLit=false,saveUntil=0,firstLaunch=true,tilt=false,nudges=[],bumpHits=0,dropReset=0,rank=0,mi=0,mcnt=0,round=1;
+  let pp=0,pv=0,serveAt=0,bonusAdv=0,cb=null;
   try{best=+localStorage.getItem('wrs_pinball')||0;}catch(e){}
   const say=(m,t=120)=>{msg=m;msgT=t;};
   const mission=()=>({...MISS[mi],n:MISS[mi].n*round});
   const hud=()=>{const q=s=>body.querySelector(s);if(!q('#pbS'))return;q('#pbS').textContent=score.toLocaleString();q('#pbB').textContent=Math.min(ballNo,3);q('#pbH').textContent=best.toLocaleString();
     q('#pbR').textContent='⭐ '+RANKS[rank];const m=mission();q('#pbM').textContent=`Mission: ${m.t} (${Math.min(mcnt,m.n)}/${m.n})`;};
-  const add=n=>{if(tilt)return;score+=n*mult;if(score>best){best=score;try{localStorage.setItem('wrs_pinball',best);}catch(e){}}hud();};
+  const keepBest=()=>{if(score>best){best=score;try{localStorage.setItem('wrs_pinball',best);}catch(e){}}};
+  const add=n=>{if(tilt)return;score+=n*mult;keepBest();hud();};
   const prog=k=>{if(tilt||MISS[mi].k!==k)return;mcnt++;if(mcnt>=mission().n){mcnt=0;if(rank<RANKS.length-1)rank++;add(5000*(rank+1));say('MISSION COMPLETE · '+RANKS[rank]+'!',160);snd(1200,.12);
       mi++;if(mi>=MISS.length){mi=0;round++;}}hud();};
-  const reset=()=>{balls=[];ready=true;score=0;ballNo=1;over=false;mult=1;lockLit=false;firstLaunch=true;tilt=false;nudges=[];bumpHits=0;rank=0;mi=0;mcnt=0;round=1;
-    lanes.forEach(l=>l.on=false);drops.forEach(d=>d.down=false);say('Hold Space, then let go to launch',180);hud();};
-  const launch=(power)=>{balls.push({x:379,y:560,vx:0,vy:-power,inLane:true,hold:0});};
+  const tipY=()=>PT0+Math.max(-5,pp);
+  const inLane=b=>b.x>366;
+  const laneBall=()=>balls.find(b=>inLane(b)&&b.y>tipY()-R-1.6&&Math.abs(b.vy)<0.9);
+  /* the trough kicks a new ball up into the launching lane; it falls back and bounces on the plunger tip */
+  const serve=(delay=45)=>{serveAt=fc+delay;};
+  const doServe=()=>{balls.push({x:LX,y:tipY()-R-1,vx:0,vy:-5.6,hold:0,cool:0});snd(180,.06);};
+  const launch=power=>{balls.push({x:LX,y:tipY()-R,vx:0,vy:-power,hold:0,cool:0});};
+  const reset=()=>{balls=[];cb=null;charging=false;charge=0;score=0;ballNo=1;over=false;mult=1;lockLit=false;firstLaunch=true;tilt=false;nudges=[];bumpHits=0;rank=0;mi=0;mcnt=0;round=1;bonusAdv=0;
+    lanes.forEach(l=>l.on=false);drops.forEach(d=>d.down=false);inl.forEach(l=>l.on=false);serve(20);say('Hold Space, then let go to launch',180);hud();};
   /* ---------- physics ---------- */
   function closest(s,x,y){const dx=s.x2-s.x1,dy=s.y2-s.y1,L=dx*dx+dy*dy;let t=((x-s.x1)*dx+(y-s.y1)*dy)/L;t=Math.max(0,Math.min(1,t));return {x:s.x1+t*dx,y:s.y1+t*dy};}
   function bounce(b,nx,ny,e,svx=0,svy=0){let rvx=b.vx-svx,rvy=b.vy-svy;const vn=rvx*nx+rvy*ny;if(vn<0){rvx-=(1+e)*vn*nx;rvy-=(1+e)*vn*ny;}b.vx=rvx+svx;b.vy=rvy+svy;}
@@ -2916,9 +3018,15 @@ function pinballApp(body,w){
   function stepBall(b,dt){
     if(b.hold>0){b.hold--;b.x=hole.x;b.y=hole.y;b.vx=b.vy=0;if(b.hold===0){b.vx=2.6;b.vy=2.2;b.cool=60*STEPS;snd(330,.08);}return;}
     if(b.cool>0)b.cool--;
+    const py=b.y;
     b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    /* plunger tip: the ball lands on it and bounces until it settles */
+    if(inLane(b)&&b.y>tipY()-R){b.y=tipY()-R;b.x+=(LX-b.x)*0.2;
+      if(b.vy>0.9){const imp=b.vy;b.vy=-imp*0.42;b.vx*=0.5;if(imp>1.6)snd(140+imp*18,.03);}else if(b.vy>0)b.vy=0;}
     for(const s of walls)hitSeg(b,s,0,0.45);
-    for(const p of posts)hitCirc(b,p,4,0.4);
+    /* one-way gate at the lane exit: lets the ball out to the left, blocks it coming back */
+    if(b.y<gate.y2+R&&Math.abs(b.x-gate.x)<R+2){if(b.vx>0)hitSeg(b,{x1:gate.x,y1:gate.y1,x2:gate.x,y2:gate.y2},2,0.35);else gate.sw=Math.min(1,gate.sw+0.25);}
+    for(const p of posts)hitCirc(b,p,4,0.5);
     for(const s of kicker){const h=hitSeg(b,s,0,0.5);if(h&&Math.hypot(b.vx,b.vy)>1.2){b.vx+=h.nx*3.5;b.vy+=h.ny*3.5;kicker.forEach(k=>k.glow=1);add(50);snd(700);}}
     for(const s of slings){const h=hitSeg(b,s,0,0.5);if(h&&Math.hypot(b.vx,b.vy)>1.5){b.vx+=s.dir*4.5;b.vy-=4;s.glow=1;add(50);snd(660);}}
     for(const bp of bumpers){const h=hitCirc(b,bp,bp.r,0.5);if(h){b.vx+=h.nx*5.5;b.vy+=h.ny*5.5;bp.glow=1;add(100);bumpHits++;prog('bump');snd(880);}}
@@ -2927,90 +3035,496 @@ function pinballApp(body,w){
       if(drops.every(x=>x.down)){add(3000);lockLit=true;prog('drop');say('BLACK HOLE IS LIT!',140);dropReset=180*STEPS;}}}
     if(!b.cool&&Math.hypot(b.x-hole.x,b.y-hole.y)<11){b.hold=70*STEPS;add(1000);prog('hole');snd(220,.2);
       if(lockLit&&!tilt){lockLit=false;say('MULTIBALL!',160);prog('multi');saveUntil=fc+600;setTimeout(()=>launch(19),400);}else say('Black Hole · 1,000',90);}
+    /* spinner: the faster the ball goes through, the longer it spins */
+    if((py-spin.y)*(b.y-spin.y)<0&&b.x>spin.x1&&b.x<spin.x2)spin.w=Math.min(1.1,spin.w+Math.abs(b.vy)*0.09);
+    for(const l of inl)if(!l.on&&Math.hypot(b.x-l.x,b.y-l.y)<11){l.on=true;add(500);bonusAdv+=1000;snd(760,.05);
+      if(inl.every(x=>x.on)){add(2000);prog('inl');if(!tilt){saveUntil=Math.max(saveUntil,fc+360);say('INLANES! Ball save 6 s',130);}inl.forEach(x=>x.on=false);}}
     for(const f of flips){if(tilt)continue;
       const s={x1:f.px,y1:f.py,x2:f.px+Math.cos(f.a)*f.len,y2:f.py+Math.sin(f.a)*f.len};
       const p=closest(s,b.x,b.y);let dx=b.x-p.x,dy=b.y-p.y;const d=Math.hypot(dx,dy),fr=6;
       if(d<R+fr&&d>0){dx/=d;dy/=d;b.x=p.x+dx*(R+fr);b.y=p.y+dy*(R+fr);bounce(b,dx,dy,0.25,-f.w*(p.y-f.py),f.w*(p.x-f.px));}}
     for(const l of lanes)if(!l.on&&Math.abs(b.x-l.x)<14&&Math.abs(b.y-l.y)<12){l.on=true;add(250);snd(990,.05);
       if(lanes.every(x=>x.on)){add(5000);mult=Math.min(5,mult+1);prog('star');say(`S-T-A-R! Bonus x${mult}`,150);lanes.forEach(x=>x.on=false);}}
-    if(b.x>366&&b.y>160)b.inLane=true;else if(b.inLane&&b.x<366)b.inLane=false;
     const v=Math.hypot(b.vx,b.vy);if(v>MAXV){b.vx*=MAXV/v;b.vy*=MAXV/v;}
   }
   const cometV=()=>Math.cos(fc*0.02)*1.8;
+  function drain(){
+    if(fc<saveUntil&&!tilt){say('BALL SAVED!',120);snd(900,.1);saveUntil=0;serve();return;}
+    const bonus=tilt?0:bumpHits*20*mult+bonusAdv;if(bonus){score+=bonus;keepBest();}
+    bumpHits=0;bonusAdv=0;tilt=false;mult=1;ballNo++;firstLaunch=true;inl.forEach(l=>l.on=false);
+    if(ballNo>3){over=true;say('GAME OVER · Enter = new game',1e9);log(`Pinball: game over, score ${score.toLocaleString()} (${RANKS[rank]}).`);}
+    else{serve(70);say(bonus?`End of ball bonus +${bonus.toLocaleString()}`:'Ball '+ballNo,120);}
+    hud();
+  }
   function step(){
     const dt=1/STEPS;
     flips.forEach(f=>{const tgt=(f.held&&!tilt)?f.up:f.rest,sp=((f.held&&!tilt)?0.42:0.22)*dt;const old=f.a;if(Math.abs(tgt-f.a)<=sp)f.a=tgt;else f.a+=Math.sign(tgt-f.a)*sp;f.w=(f.a-old)*STEPS;});
     if(dropReset>0&&--dropReset===0)drops.forEach(d=>d.down=false);
     for(const b of balls.slice()){
       stepBall(b,dt);
-      if(b.inLane&&b.x>366&&b.y>=556&&b.vy>=0){balls.splice(balls.indexOf(b),1);if(!balls.length)ready=true;else launch(19);continue;}
-      if(b.y>H+R*2){balls.splice(balls.indexOf(b),1);
-        if(!balls.length){
-          if(fc<saveUntil&&!tilt){ready=true;say('BALL SAVED!',120);snd(900,.1);saveUntil=0;}
-          else{const bonus=tilt?0:bumpHits*20*mult;if(bonus){score+=bonus;if(score>best){best=score;try{localStorage.setItem('wrs_pinball',best);}catch(e){}}}
-            bumpHits=0;tilt=false;mult=1;ballNo++;firstLaunch=true;
-            if(ballNo>3){over=true;say('GAME OVER · Enter = new game',1e9);log(`Pinball: game over, score ${score.toLocaleString()} (${RANKS[rank]}).`);}
-            else{ready=true;say(bonus?`End of ball bonus +${bonus.toLocaleString()}`:'Ball '+ballNo,120);}}
-          hud();}}
+      if(b.y>H+R*2){balls.splice(balls.indexOf(b),1);if(!balls.length&&!serveAt)drain();hud();}
     }
   }
+  function frame(){
+    fc++;comet.x=200+90*Math.sin(fc*0.02);
+    if(serveAt&&fc>=serveAt){serveAt=0;doServe();}
+    /* plunger: pulled down while charging, then springs back with a little wobble */
+    if(charging&&cb&&balls.includes(cb)){charge=Math.min(30,charge+0.6);pp+=(charge*0.9-pp)*0.3;pv=0;cb.y=tipY()-R;cb.vy=0;cb.x=LX;}
+    else{pv=pv*0.8-pp*0.28;pp+=pv;if(Math.abs(pp)<0.05&&Math.abs(pv)<0.05)pp=pv=0;}
+    spin.ang+=spin.w;spin.w*=0.982;if(spin.w<0.01)spin.w=0;
+    const rev=Math.floor(spin.ang/Math.PI);if(rev>spin.last){spin.last=rev;add(100);prog('spin');if(fc%4===0)snd(1300,.015);}
+    gate.sw=Math.max(0,gate.sw-0.04);
+  }
   /* ---------- drawing ---------- */
+  const rail=(pts,col='#8fb6ff')=>{cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#33406d';cx.lineWidth=7;cx.beginPath();pts.forEach(s=>{cx.moveTo(s.x1,s.y1);cx.lineTo(s.x2,s.y2);});cx.stroke();
+    cx.strokeStyle=col;cx.lineWidth=3;cx.stroke();cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1;cx.stroke();};
+  const screw=(x,y)=>{cx.fillStyle='#9aa6c4';cx.beginPath();cx.arc(x,y,2.4,0,7);cx.fill();cx.strokeStyle='#4b5575';cx.lineWidth=1;cx.beginPath();cx.moveTo(x-1.6,y);cx.lineTo(x+1.6,y);cx.stroke();};
+  function arrow(x,y,a,lit){cx.save();cx.translate(x,y);cx.rotate(a);const pulse=lit?0.45+0.3*(0.5+0.5*Math.sin(fc*0.05)):0.13;
+    cx.fillStyle=`rgba(255,215,106,${pulse})`;cx.beginPath();cx.moveTo(0,-11);cx.lineTo(8,4);cx.lineTo(3,4);cx.lineTo(3,10);cx.lineTo(-3,10);cx.lineTo(-3,4);cx.lineTo(-8,4);cx.closePath();cx.fill();cx.restore();}
+  function flipper(f){const ex=f.px+Math.cos(f.a)*f.len,ey=f.py+Math.sin(f.a)*f.len,nx=-Math.sin(f.a),ny=Math.cos(f.a);
+    cx.fillStyle=tilt?'#777':'#ff9f43';cx.strokeStyle=tilt?'#aaa':'#fff';cx.lineWidth=2.5;
+    cx.beginPath();cx.moveTo(f.px+nx*8,f.py+ny*8);cx.lineTo(ex+nx*4,ey+ny*4);cx.arc(ex,ey,4,f.a+Math.PI/2,f.a-Math.PI/2,true);cx.lineTo(f.px-nx*8,f.py-ny*8);cx.arc(f.px,f.py,8,f.a-Math.PI/2,f.a+Math.PI/2,true);cx.closePath();cx.fill();cx.stroke();
+    cx.fillStyle='#d9d9d9';cx.beginPath();cx.arc(f.px,f.py,3.2,0,7);cx.fill();cx.strokeStyle='#666';cx.lineWidth=1;cx.beginPath();cx.moveTo(f.px-2,f.py);cx.lineTo(f.px+2,f.py);cx.stroke();}
   function draw(){
     const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1a3a');g.addColorStop(1,'#1d0f3d');cx.fillStyle=g;cx.fillRect(0,0,W,H);
     cx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<40;i++)cx.fillRect((i*97)%W,(i*151)%430+30,1.5,1.5);
     cx.textAlign='center';
+    /* centre art + bonus multiplier inserts */
     cx.save();cx.globalAlpha=.16;cx.fillStyle='#7fb2ff';cx.beginPath();cx.arc(190,320,58,0,7);cx.fill();cx.restore();
-    cx.fillStyle='rgba(255,255,255,.32)';cx.font='bold 17px Segoe UI';cx.fillText('GALAXY RUN',190,322);cx.font='11px Segoe UI';cx.fillText('x'+mult+' BONUS',190,338);
+    cx.fillStyle='rgba(255,255,255,.32)';cx.font='bold 17px Segoe UI';cx.fillText('GALAXY RUN',190,322);
+    for(let i=1;i<=5;i++){const x=150+(i-1)*20,on=mult>=i;cx.fillStyle=on?'#ffd76a':'rgba(255,215,106,.15)';cx.beginPath();cx.arc(x,344,7,0,7);cx.fill();cx.fillStyle=on?'#3a2a00':'rgba(255,215,106,.5)';cx.font='bold 8px Segoe UI';cx.fillText(i+'x',x,347);}
+    /* plunger lane floor */
+    cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(366,160,26,440);
+    /* mission arrow inserts */
+    Object.keys(ARROWS).forEach(k=>{const lit=MISS[mi].k===k||(k==='multi'&&lockLit);ARROWS[k].forEach(([x,y,a])=>arrow(x,y,a,lit&&!over));});
     /* black hole */
     const hg=cx.createRadialGradient(hole.x,hole.y,2,hole.x,hole.y,hole.r+8);hg.addColorStop(0,'#000');hg.addColorStop(.6,'#2a0d4a');hg.addColorStop(1,lockLit?'rgba(255,215,106,.55)':'rgba(140,90,255,.25)');
-    cx.fillStyle=hg;cx.beginPath();cx.arc(hole.x,hole.y,hole.r+8,0,7);cx.fill();cx.fillStyle=lockLit?'#ffd76a':'#a98bff';cx.font='bold 8px Segoe UI';cx.fillText(lockLit?'LOCK':'HOLE',hole.x,hole.y+26);
-    cx.lineCap='round';cx.strokeStyle='#8fb6ff';cx.lineWidth=4;cx.beginPath();walls.forEach(s=>{cx.moveTo(s.x1,s.y1);cx.lineTo(s.x2,s.y2);});cx.stroke();
-    const kg=kicker[0].glow;cx.strokeStyle=`rgb(255,${200+40*kg},${60+120*kg})`;cx.lineWidth=6;cx.beginPath();cx.moveTo(kicker[0].x1,kicker[0].y1);kicker.forEach(s=>cx.lineTo(s.x2,s.y2));cx.stroke();kicker.forEach(k=>k.glow=Math.max(0,k.glow-0.05));
-    slings.forEach(s=>{cx.strokeStyle=`rgb(255,${150+60*s.glow},${80+80*s.glow})`;cx.lineWidth=6;cx.beginPath();cx.moveTo(s.x1,s.y1);cx.lineTo(s.x2,s.y2);cx.stroke();s.glow=Math.max(0,s.glow-0.06);});
+    cx.fillStyle=hg;cx.beginPath();cx.arc(hole.x,hole.y,hole.r+8,0,7);cx.fill();cx.strokeStyle='rgba(169,139,255,.5)';cx.lineWidth=1;cx.beginPath();cx.arc(hole.x,hole.y,hole.r+3,0,7);cx.stroke();
+    cx.fillStyle=lockLit?'#ffd76a':'#a98bff';cx.font='bold 8px Segoe UI';cx.fillText(lockLit?'LOCK':'HOLE',hole.x,hole.y+26);
+    /* slingshot plastics */
+    [[62,380,62,440,100,478],[316,380,316,440,278,478]].forEach((t,i)=>{cx.fillStyle=`rgba(255,140,90,${0.18+0.3*slings[i].glow})`;cx.beginPath();cx.moveTo(t[0],t[1]);cx.lineTo(t[2],t[3]);cx.lineTo(t[4],t[5]);cx.closePath();cx.fill();});
+    rail(walls);
+    /* rubber kicker */
+    const kg=kicker[0].glow;cx.strokeStyle='#222';cx.lineWidth=8;cx.beginPath();cx.moveTo(kicker[0].x1,kicker[0].y1);kicker.forEach(s=>cx.lineTo(s.x2,s.y2));cx.stroke();
+    cx.strokeStyle=`rgb(255,${200+40*kg},${60+120*kg})`;cx.lineWidth=4;cx.stroke();kicker.forEach(k=>k.glow=Math.max(0,k.glow-0.05));
+    slings.forEach(s=>{cx.strokeStyle='#222';cx.lineWidth=7;cx.beginPath();cx.moveTo(s.x1,s.y1);cx.lineTo(s.x2,s.y2);cx.stroke();cx.strokeStyle=`rgb(255,${150+60*s.glow},${80+80*s.glow})`;cx.lineWidth=4;cx.stroke();s.glow=Math.max(0,s.glow-0.06);});
+    /* one-way gate */
+    cx.save();cx.translate(gate.x,gate.y1);cx.rotate(gate.sw*1.1);cx.strokeStyle='#d8e2ff';cx.lineWidth=3;cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,gate.y2-gate.y1);cx.stroke();cx.restore();screw(gate.x,gate.y1+2);
+    /* spinner */
+    {const c=(spin.x1+spin.x2)/2,hw=(spin.x2-spin.x1)/2,t=Math.abs(Math.cos(spin.ang))*6+1;screw(spin.x1+2,spin.y);screw(spin.x2-2,spin.y);
+      cx.fillStyle='#c9d3ee';cx.fillRect(c-hw+5,spin.y-t/2,hw*2-10,t);cx.fillStyle='rgba(0,0,0,.35)';cx.font='bold 7px Segoe UI';if(t>4)cx.fillText('SPIN',c,spin.y+2.5);}
+    /* top lanes */
     lanes.forEach(l=>{cx.fillStyle=l.on?'#ffd76a':'rgba(255,215,106,.18)';cx.beginPath();cx.arc(l.x,l.y,9,0,7);cx.fill();cx.fillStyle=l.on?'#3a2a00':'#ffd76a';cx.font='bold 11px Segoe UI';cx.fillText(l.l,l.x,l.y+4);});
-    drops.forEach(d=>{cx.fillStyle=d.down?'rgba(255,120,120,.18)':'#ff7b7b';cx.fillRect(d.x-3,d.y-11,6,22);});
-    bumpers.forEach(b=>{const k=b.glow;cx.fillStyle=`rgb(${40+60*k},${120+50*k},220)`;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.strokeStyle='#cfe0ff';cx.lineWidth=3;cx.stroke();
-      cx.fillStyle='#fff';cx.font='bold 9px Segoe UI';cx.fillText('100',b.x,b.y+3);b.glow=Math.max(0,b.glow-0.05);});
+    /* inlane rollovers */
+    inl.forEach(l=>{cx.fillStyle=l.on?'#7dffb0':'rgba(125,255,176,.18)';cx.beginPath();cx.arc(l.x,l.y-12,5,0,7);cx.fill();cx.strokeStyle='#c8d6ff';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(l.x-5,l.y+2);cx.lineTo(l.x+5,l.y+2);cx.stroke();});
+    /* drop target bank */
+    cx.fillStyle='#2b2f45';cx.fillRect(352,200,10,90);screw(357,204);screw(357,286);
+    drops.forEach(d=>{if(d.down){cx.fillStyle='rgba(255,120,120,.18)';cx.fillRect(d.x-3,d.y-11,6,22);}
+      else{cx.fillStyle='#ff7b7b';cx.fillRect(d.x-4,d.y-11,8,22);cx.fillStyle='#5a1010';cx.font='bold 8px Segoe UI';cx.fillText(d.n,d.x,d.y+3);}
+      cx.fillStyle=d.down?'#ffd76a':'rgba(255,215,106,.18)';cx.beginPath();cx.arc(d.x-14,d.y,3,0,7);cx.fill();});
+    /* pop bumpers: skirt, cap, star */
+    bumpers.forEach(b=>{const k=b.glow;cx.fillStyle='#1a2350';cx.beginPath();cx.arc(b.x,b.y,b.r+3,0,7);cx.fill();
+      const bg=cx.createRadialGradient(b.x-5,b.y-6,2,b.x,b.y,b.r);bg.addColorStop(0,`rgb(${150+80*k},${200+40*k},255)`);bg.addColorStop(1,`rgb(${40+60*k},${100+50*k},210)`);
+      cx.fillStyle=bg;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.strokeStyle='#cfe0ff';cx.lineWidth=2.5;cx.stroke();
+      cx.fillStyle='rgba(255,255,255,.85)';cx.beginPath();for(let i=0;i<10;i++){const rr=i%2?3.2:7.5,a=-Math.PI/2+i*Math.PI/5;cx.lineTo(b.x+rr*Math.cos(a),b.y-2+rr*Math.sin(a));}cx.closePath();cx.fill();
+      cx.fillStyle='#fff';cx.font='bold 7px Segoe UI';cx.fillText('100',b.x,b.y+b.r-5);b.glow=Math.max(0,b.glow-0.05);});
     {const k=comet.glow;cx.fillStyle='rgba(255,200,120,.25)';cx.beginPath();cx.ellipse(comet.x-cometV()*8,comet.y,18,5,0,0,7);cx.fill();
       cx.fillStyle=`rgb(255,${190+40*k},${110+80*k})`;cx.beginPath();cx.arc(comet.x,comet.y,comet.r,0,7);cx.fill();comet.glow=Math.max(0,k-0.05);}
-    posts.forEach(p=>{cx.fillStyle='#cfe0ff';cx.beginPath();cx.arc(p.x,p.y,4,0,7);cx.fill();});
-    flips.forEach(f=>{cx.strokeStyle=tilt?'#777':'#ff9f43';cx.lineWidth=12;cx.beginPath();cx.moveTo(f.px,f.py);cx.lineTo(f.px+Math.cos(f.a)*f.len,f.py+Math.sin(f.a)*f.len);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(f.px,f.py,3,0,7);cx.fill();});
-    if(fc<saveUntil){cx.fillStyle='rgba(120,255,160,.85)';cx.font='bold 10px Segoe UI';cx.fillText('BALL SAVE',188,592);}
-    cx.fillStyle='#555';cx.fillRect(370,568,18,30);cx.fillStyle='#c33';cx.fillRect(370,568+charge*0.9,18,6);
-    const drawBall=(x,y)=>{const bg=cx.createRadialGradient(x-3,y-3,1,x,y,R);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#9aa3ad');cx.fillStyle=bg;cx.beginPath();cx.arc(x,y,R,0,7);cx.fill();};
-    balls.forEach(b=>drawBall(b.x,b.y));if(ready&&!over)drawBall(379,560);
+    /* rubber posts */
+    posts.forEach(p=>{cx.fillStyle='#111';cx.beginPath();cx.arc(p.x,p.y,5.5,0,7);cx.fill();cx.fillStyle='#cfe0ff';cx.beginPath();cx.arc(p.x,p.y,2.6,0,7);cx.fill();});
+    flips.forEach(flipper);
+    /* plunger: rod, spring and rubber tip */
+    {const ty=tipY();cx.fillStyle='#8a8f99';cx.fillRect(LX-2,ty+5,4,H-ty);cx.strokeStyle='#c7ccd6';cx.lineWidth=1.5;cx.beginPath();
+      const top=ty+9,bot=H-2,n=7;for(let i=0;i<=n*2;i++){const y=top+(bot-top)*i/(n*2);cx.lineTo(LX+(i%2?-7:7),y);}cx.stroke();
+      cx.fillStyle='#b22';cx.fillRect(LX-9,ty,18,6);cx.fillStyle='#e55';cx.fillRect(LX-9,ty,18,2);}
+    const drawBall=(x,y)=>{cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x+3,y+4,R,R*0.8,0,0,7);cx.fill();
+      const bg=cx.createRadialGradient(x-3,y-3,1,x,y,R);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#9aa3ad');cx.fillStyle=bg;cx.beginPath();cx.arc(x,y,R,0,7);cx.fill();};
+    balls.forEach(b=>{if(b.hold>0){cx.globalAlpha=.35;drawBall(b.x,b.y);cx.globalAlpha=1;}else drawBall(b.x,b.y);});
+    /* apron with ball trough and ball-save light */
+    cx.fillStyle='#262b3f';cx.beginPath();cx.moveTo(12,578);cx.lineTo(120,578);cx.lineTo(140,590);cx.lineTo(236,590);cx.lineTo(256,578);cx.lineTo(366,578);cx.lineTo(366,600);cx.lineTo(12,600);cx.closePath();cx.fill();
+    cx.strokeStyle='#59618a';cx.lineWidth=1.5;cx.stroke();[22,110,266,356].forEach(x=>screw(x,589));
+    cx.fillStyle='rgba(255,255,255,.55)';cx.font='bold 9px Segoe UI';cx.textAlign='left';cx.fillText('GALAXY RUN',34,592);cx.textAlign='center';
+    for(let i=0;i<3;i++){const left=i<3-ballNo&&!over;cx.fillStyle=left?'#d0d6e2':'rgba(208,214,226,.15)';cx.beginPath();cx.arc(296+i*14,589,4.5,0,7);cx.fill();}
+    cx.fillStyle=fc<saveUntil?'rgba(120,255,160,.95)':'rgba(120,255,160,.15)';cx.font='bold 8px Segoe UI';cx.fillText('BALL SAVE',188,598);
     if(tilt){cx.fillStyle='rgba(255,90,90,.9)';cx.font='bold 26px Segoe UI';cx.fillText('TILT',190,480);}
     if(msgT>0){msgT--;cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(30,262,320,28);cx.fillStyle='#ffd76a';cx.font='bold 14px Segoe UI';cx.fillText(msg,190,281);}
   }
   function loop(t){
     if(!cv.isConnected)return;
     if(!lastT)lastT=t;const n=Math.min(4,Math.round((t-lastT)/16.67)||1);lastT=t;
-    for(let k=0;k<n;k++){fc++;comet.x=200+90*Math.sin(fc*0.02);if(charging&&ready)charge=Math.min(30,charge+0.6);for(let s=0;s<STEPS;s++)step();}
+    for(let k=0;k<n;k++){frame();for(let s=0;s<STEPS;s++)step();}
     draw();raf=requestAnimationFrame(loop);
   }
   /* ---------- keys ---------- */
   const L={ArrowLeft:0,z:0,Z:0,ArrowRight:1,m:1,M:1,'/':1};
   const mine=()=>S&&S.focusWin===w.id&&w.el.style.display!=='none';
   function nudge(){
-    if(tilt||!balls.length)return;
-    balls.forEach(b=>{if(!b.hold){b.vx+=(Math.random()-.5)*2.5;b.vy-=1.8;}});
+    const live=balls.filter(b=>!b.hold&&!inLane(b));
+    if(tilt||!live.length)return;
+    live.forEach(b=>{b.vx+=(Math.random()-.5)*2.5;b.vy-=1.8;});
     nudges=nudges.filter(f=>fc-f<180);nudges.push(fc);
     if(nudges.length>=4){tilt=true;say('TILT! Flippers are off for this ball',200);snd(150,.3);}
     else if(nudges.length===3)say('DANGER! One more nudge = TILT',100);
   }
+  function fire(){const b=cb&&balls.includes(cb)?cb:laneBall();charging=false;cb=null;
+    if(b&&!over){b.vy=-(8+charge*0.4);b.x=LX;pv=-charge*0.35;snd(260,.05);if(firstLaunch){firstLaunch=false;saveUntil=fc+480;}}
+    charge=0;}
   const kd=e=>{if(!mine())return;
     if(e.key in L){flips[L[e.key]].held=true;e.preventDefault();}
-    else if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();if(ready&&!over)charging=true;}
+    else if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();if(!charging&&laneBall()&&!over){charging=true;cb=laneBall();}}
     else if((e.key==='ArrowUp'||e.key==='n'||e.key==='N')&&!e.repeat){e.preventDefault();nudge();}
     else if(e.key==='Enter'&&over)reset();};
   const ku=e=>{if(e.key in L)flips[L[e.key]].held=false;
-    else if((e.key===' '||e.key==='ArrowDown')&&charging){charging=false;if(ready&&!over&&mine()){ready=false;launch(8+charge*0.4);charge=0;if(firstLaunch){firstLaunch=false;saveUntil=fc+480;}}}};
+    else if((e.key===' '||e.key==='ArrowDown')&&charging){if(mine())fire();else{charging=false;charge=0;cb=null;}}};
   document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
   reset();raf=requestAnimationFrame(loop);
   return {onKey(){},destroy(){cancelAnimationFrame(raf);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);},
-    _test:{flips,get balls(){return balls;},get ready(){return ready;},get over(){return over;},get score(){return score;},get rank(){return RANKS[rank];},get mi(){return mi;},hole,drops,setLock(){lockLit=true;},
-      get state(){return over?'over':ready?'ready':'play';},get ball(){return balls[0]||{x:379,y:560};}}};
+    _test:{flips,get balls(){return balls;},get ready(){return !!laneBall();},get over(){return over;},get score(){return score;},get rank(){return RANKS[rank];},get mi(){return mi;},hole,drops,spin,inl,setLock(){lockLit=true;},
+      get pp(){return pp;},get state(){return over?'over':laneBall()?'ready':serveAt?'serve':'play';},get ball(){return balls[0]||{x:LX,y:560};}}};
 }
+/* ---- shared playing cards (Solitaire + Tongits) ---- */
+const CSUIT={S:'♠',H:'♥',D:'♦',C:'♣'},CRANK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const cRed=c=>c.s==='H'||c.s==='D';
+function cDeck(){const d=[];for(const s of 'SHDC')for(let r=1;r<=13;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
+function cardHTML(c,cls='',attrs=''){
+  if(!c||c.up===false)return `<div class="pc back ${cls}" ${attrs}><i></i></div>`;
+  const rk=CRANK[c.r],su=CSUIT[c.s];
+  const mid=c.r>10?`<span class="fc">${rk}<small>${su}</small></span>`:`<span class="${c.r===1?'ace':''}">${su}</span>`;
+  return `<div class="pc ${cRed(c)?'red':''} ${cls}" ${attrs}><b class="tl">${rk}<br>${su}</b><div class="mid">${mid}</div><b class="br">${rk}<br>${su}</b></div>`;
+}
+
+function solitaireApp(body,w){
+  const CW=62,CH=87,GX=78,X0=10,TOPY=8,TABY=108,AREA_H=430,DOWN=7;
+  w.el.style.left='60px';w.el.style.top='6px';
+  body.innerHTML=`<div class="sol"><div class="solbar"><button data-a="new">🂠 New game</button><select class="soldraw"><option value="1">Draw 1</option><option value="3">Draw 3</option></select><button data-a="undo">↶ Undo</button><button data-a="auto" style="display:none">⚡ Auto finish</button>
+    <span class="solst">Score <b class="sS">0</b> · Moves <b class="sM">0</b> · <b class="sT">0:00</b></span></div><div class="soltab"></div><div class="solhelp">Drag cards, or click a card to move it to the best place. Click the deck to draw.</div></div>`;
+  const tab=body.querySelector('.soltab'),q=s=>body.querySelector(s);
+  let G,hist=[],drawN=1,tm=null,secs=0,started=false,won=false,autoT=null;
+  try{drawN=+(JSON.parse(localStorage.getItem('wrs_sol')||'{}').draw||1);}catch(e){}
+  q('.soldraw').value=String(drawN);
+  const stats=()=>{try{return JSON.parse(localStorage.getItem('wrs_sol')||'{}');}catch(e){return {};}};
+  const saveStats=o=>{try{localStorage.setItem('wrs_sol',JSON.stringify(Object.assign(stats(),o)));}catch(e){}};
+  function deal(){
+    const d=cDeck().map(c=>({...c,up:false}));
+    G={stock:[],waste:[],found:[[],[],[],[]],tab:[[],[],[],[],[],[],[]],score:0,moves:0};
+    for(let i=0;i<7;i++)for(let j=0;j<=i;j++){const c=d.pop();c.up=j===i;G.tab[i].push(c);}
+    G.stock=d;hist=[];secs=0;started=false;won=false;stopTimer();if(autoT){clearInterval(autoT);autoT=null;}render();
+  }
+  function stopTimer(){if(tm){clearInterval(tm);w.timers=w.timers.filter(x=>x!==tm);tm=null;}}
+  function startTimer(){if(started)return;started=true;tm=setInterval(()=>{secs++;q('.sT').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');},1000);w.timers.push(tm);}
+  const snap=()=>{hist.push(JSON.stringify(G));if(hist.length>300)hist.shift();};
+  const pts=n=>{G.score=Math.max(0,G.score+n);};
+  const top=a=>a[a.length-1];
+  /* ---------- rules ---------- */
+  const canTab=(cards,i)=>{const p=G.tab[i],t=top(p),c=cards[0];if(!t)return c.r===13;return t.up&&cRed(t)!==cRed(c)&&t.r===c.r+1;};
+  const canFound=(c,j)=>{const p=G.found[j],t=top(p);if(!t)return c.r===1;return t.s===c.s&&c.r===t.r+1;};
+  /* src: {k:'w'} waste, {k:'t',i,n} tableau column i from index n, {k:'f',j} foundation */
+  const cardsOf=src=>src.k==='w'?[top(G.waste)]:src.k==='f'?[top(G.found[src.j])]:G.tab[src.i].slice(src.n);
+  function removeSrc(src){if(src.k==='w')G.waste.pop();else if(src.k==='f')G.found[src.j].pop();else G.tab[src.i].splice(src.n);}
+  function flipTops(){G.tab.forEach(p=>{const t=top(p);if(t&&!t.up){t.up=true;pts(5);}});}
+  function move(src,dst){
+    const cards=cardsOf(src);if(!cards[0])return false;
+    if(dst.k==='f'){if(cards.length!==1||!canFound(cards[0],dst.j))return false;}
+    else if(dst.k==='t'){if((src.k==='t'&&src.i===dst.i)||!canTab(cards,dst.i))return false;}
+    snap();removeSrc(src);
+    if(dst.k==='f')G.found[dst.j].push(cards[0]);else G.tab[dst.i].push(...cards);
+    if(dst.k==='f'&&src.k!=='f')pts(10);
+    if(dst.k==='t'&&src.k==='w')pts(5);
+    if(dst.k==='t'&&src.k==='f')pts(-15);
+    flipTops();G.moves++;startTimer();try{beep(520,.02);}catch(e){}
+    render();checkWin();return true;
+  }
+  function smart(src){
+    const cards=cardsOf(src);
+    if(cards.length===1&&src.k!=='f')for(let j=0;j<4;j++)if(canFound(cards[0],j))return move(src,{k:'f',j});
+    for(let i=0;i<7;i++)if(!(src.k==='t'&&src.i===i)&&canTab(cards,i)){if(cards[0].r===13&&src.k==='t'&&src.n===0)continue;return move(src,{k:'t',i});}
+    return false;
+  }
+  function drawStock(){
+    snap();
+    if(!G.stock.length){if(!G.waste.length){hist.pop();return;}G.stock=G.waste.reverse().map(c=>({...c,up:false}));G.waste=[];pts(drawN===1?-100:-20);}
+    else for(let k=0;k<drawN&&G.stock.length;k++){const c=G.stock.pop();c.up=true;G.waste.push(c);}
+    G.moves++;startTimer();try{beep(380,.02);}catch(e){}render();
+  }
+  const canAuto=()=>!G.stock.length&&!G.waste.length&&G.tab.every(p=>p.every(c=>c.up))&&!won;
+  function autoFinish(){
+    if(autoT)return;
+    autoT=setInterval(()=>{
+      let best=null;
+      G.tab.forEach((p,i)=>{const c=top(p);if(c)for(let j=0;j<4;j++)if(canFound(c,j)&&(!best||c.r<best.c.r))best={c,i,j};});
+      if(!best){clearInterval(autoT);autoT=null;return;}
+      move({k:'t',i:best.i,n:G.tab[best.i].length-1},{k:'f',j:best.j});
+    },110);w.timers.push(autoT);
+  }
+  function checkWin(){
+    if(won||G.found.some(f=>f.length<13))return;
+    won=true;stopTimer();const st=stats();
+    saveStats({wins:(st.wins||0)+1,bestTime:Math.min(st.bestTime||1e9,secs),bestScore:Math.max(st.bestScore||0,G.score)});
+    log(`Solitaire: won in ${G.moves} moves, ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}.`);
+    const s2=stats();
+    const d=document.createElement('div');d.className='solwin';
+    d.innerHTML=`<div><h3>🏆 You won!</h3><p>Score <b>${G.score}</b> · Moves <b>${G.moves}</b> · Time <b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></p><p class="muted">Games won on this PC: ${s2.wins} · Best time ${Math.floor(s2.bestTime/60)}:${String(s2.bestTime%60).padStart(2,'0')}</p><button>Play again</button></div>`;
+    tab.appendChild(d);d.querySelector('button').onclick=deal;
+  }
+  /* ---------- drawing ---------- */
+  function colOff(p){const downs=p.filter(c=>!c.up).length,ups=p.length-downs;const room=AREA_H-TABY-CH-6-downs*DOWN;return ups>1?Math.min(20,Math.max(9,room/(ups-1))):20;}
+  function render(){
+    let h='';
+    const X=i=>X0+i*GX;
+    /* stock */
+    h+=G.stock.length?cardHTML(null,'',`data-z="stock" style="left:${X(0)}px;top:${TOPY}px"`):`<div class="pslot recyc" data-z="stock" style="left:${X(0)}px;top:${TOPY}px">${G.waste.length?'↻':''}</div>`;
+    /* waste (draw 3 shows up to three cards fanned) */
+    const ws=G.waste.slice(drawN===3?-3:-1);
+    if(!ws.length)h+=`<div class="pslot" style="left:${X(1)}px;top:${TOPY}px"></div>`;
+    ws.forEach((c,k)=>{const last=k===ws.length-1;h+=cardHTML(c,last?'mv':'',`${last?'data-src="w"':''} style="left:${X(1)+k*14}px;top:${TOPY}px"`);});
+    /* foundations */
+    G.found.forEach((f,j)=>{h+=`<div class="pslot fnd" style="left:${X(3+j)}px;top:${TOPY}px">A</div>`;const t=top(f);if(t)h+=cardHTML(t,'mv',`data-src="f:${j}" style="left:${X(3+j)}px;top:${TOPY}px"`);});
+    /* tableau */
+    G.tab.forEach((p,i)=>{h+=`<div class="pslot" style="left:${X(i)}px;top:${TABY}px">${p.length?'':'K'}</div>`;let y=TABY;const off=colOff(p);
+      p.forEach((c,n)=>{h+=cardHTML(c,c.up?'mv':'',`${c.up?`data-src="t:${i}:${n}"`:''} style="left:${X(i)}px;top:${y}px"`);y+=c.up?off:DOWN;});});
+    tab.innerHTML=h;
+    q('.sS').textContent=G.score;q('.sM').textContent=G.moves;
+    q('[data-a="auto"]').style.display=canAuto()?'':'none';
+  }
+  /* ---------- mouse: click to auto-move, drag to place ---------- */
+  const parseSrc=v=>{const a=v.split(':');return a[0]==='w'?{k:'w'}:a[0]==='f'?{k:'f',j:+a[1]}:{k:'t',i:+a[1],n:+a[2]};};
+  function dropTarget(x,y){
+    const col=Math.round((x-X0-CW/2)/GX);if(col<0||col>6)return null;
+    if(y<TABY-6)return col>=3?{k:'f',j:col-3}:null;
+    return {k:'t',i:col};
+  }
+  tab.addEventListener('pointerdown',e=>{
+    if(won||autoT||e.button!==0)return;
+    const z=e.target.closest('[data-z="stock"]');if(z){drawStock();return;}
+    const el=e.target.closest('[data-src]');if(!el)return;
+    const src=parseSrc(el.dataset.src);
+    let els=[el];
+    if(src.k==='t'){els=[...tab.querySelectorAll(`[data-src^="t:${src.i}:"]`)].filter(x=>+x.dataset.src.split(':')[2]>=src.n);}
+    const sc=(typeof dScale==='function'?dScale():1)||1,sx=e.clientX,sy=e.clientY;let drag=false;
+    const mv=ev=>{const dx=(ev.clientX-sx)/sc,dy=(ev.clientY-sy)/sc;if(!drag&&Math.hypot(dx,dy)<4)return;drag=true;
+      els.forEach((x,k)=>{x.style.transform=`translate(${dx}px,${dy}px)`;x.style.zIndex=500+k;x.classList.add('drag');});};
+    const up=ev=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);
+      if(!drag){if(!smart(src))try{beep(200,.03);}catch(e){}return;}
+      const dx=(ev.clientX-sx)/sc,dy=(ev.clientY-sy)/sc;
+      const t=dropTarget(el.offsetLeft+dx+CW/2,el.offsetTop+dy+CH/2);
+      if(!t||!move(src,t))render();};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);e.preventDefault();
+  });
+  body.querySelector('.solbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.blur();
+    if(b.dataset.a==='new')deal();
+    if(b.dataset.a==='undo'&&hist.length&&!won&&!autoT){const m=G.moves;G=JSON.parse(hist.pop());G.moves=m+1;render();}
+    if(b.dataset.a==='auto')autoFinish();});
+  q('.soldraw').onchange=e=>{drawN=+e.target.value;saveStats({draw:drawN});e.target.blur();deal();};
+  deal();
+  return {onKey(){},destroy(){stopTimer();if(autoT)clearInterval(autoT);},_test:{get G(){return G;},move,smart,drawStock,autoFinish,get won(){return won;},render}};
+}
+
+function tongitsApp(body,w){
+  w.el.style.left='40px';w.el.style.top='4px';
+  const NAMES=['You','Lito','Mara'];
+  const val=c=>Math.min(10,c.r);
+  const cid=c=>c.s+c.r;
+  const sameSet=cs=>cs.length>=3&&cs.length<=4&&cs.every(c=>c.r===cs[0].r);
+  const isRun=cs=>{if(cs.length<3||!cs.every(c=>c.s===cs[0].s))return false;const r=cs.map(c=>c.r).sort((a,b)=>a-b);return r.every((x,i)=>!i||x===r[i-1]+1);};
+  const isMeld=cs=>sameSet(cs)||isRun(cs);
+  const sortMeld=cs=>cs.slice().sort((a,b)=>a.r-b.r||'SHDC'.indexOf(a.s)-'SHDC'.indexOf(b.s));
+  /* every possible meld that can be made from a group of cards */
+  function candMelds(hand){
+    const out=[],byR={},byS={};
+    hand.forEach(c=>{(byR[c.r]=byR[c.r]||[]).push(c);(byS[c.s]=byS[c.s]||[]).push(c);});
+    Object.values(byR).forEach(g=>{if(g.length>=3){if(g.length===4)out.push(g.slice());for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++)for(let c=b+1;c<g.length;c++)out.push([g[a],g[b],g[c]]);}});
+    Object.values(byS).forEach(g=>{g=g.slice().sort((a,b)=>a.r-b.r);for(let i=0;i<g.length;i++){let j=i;while(j+1<g.length&&g[j+1].r===g[j].r+1)j++;
+      for(let a=i;a<=j;a++)for(let b=a+2;b<=j;b++)out.push(g.slice(a,b+1));i=j;}});
+    return out;
+  }
+  /* the combination of melds that leaves the fewest points in hand */
+  function bestSplit(hand){
+    const ms=candMelds(hand);let best={melds:[],dead:hand.reduce((a,c)=>a+val(c),0)};
+    const rec=(k,used,chosen)=>{const dead=hand.filter(c=>!used.has(cid(c))).reduce((a,c)=>a+val(c),0);if(dead<best.dead)best={melds:chosen.slice(),dead};
+      for(let i=k;i<ms.length;i++){if(ms[i].some(c=>used.has(cid(c))))continue;ms[i].forEach(c=>used.add(cid(c)));chosen.push(ms[i]);rec(i+1,used,chosen);chosen.pop();ms[i].forEach(c=>used.delete(cid(c)));}};
+    rec(0,new Set(),[]);return best;
+  }
+  /* ---------- state ---------- */
+  let G=null,score=[0,0,0],round=0,dealer=Math.floor(Math.random()*3),sortBy='suit',sel=[],note='',noteBad=false,ask=null,mid=0;
+  const P=()=>G.P;
+  const handPts=p=>G.P[p].hand.reduce((a,c)=>a+val(c),0);
+  const wait=ms=>new Promise(r=>{const t=setTimeout(r,ms);w.timers.push(t);});
+  const alive=tok=>tok===G.tok&&body.isConnected;
+  function newRound(){
+    round++;const d=cDeck(),hands=[[],[],[]];
+    for(let k=0;k<37;k++)hands[(dealer+k)%3].push(d.pop());
+    G={tok:Math.random(),stock:d,disc:[],melds:[],turn:dealer,phase:'act',first:true,over:null,
+      P:hands.map((h,i)=>({hand:h,opened:false,noDraw:false,selfSap:false}))};
+    sel=[];note=dealer===0?'You are the dealer: you have 13 cards. Make melds if you can, then discard one card.':`${NAMES[dealer]} deals and plays first.`;noteBad=false;
+    render();if(dealer!==0)aiTurn(dealer);
+  }
+  /* ---------- actions (shared by you and the computer players) ---------- */
+  function say(t,bad=false){note=t;noteBad=bad;}
+  function expose(p,cards,fromDisc){
+    const h=G.P[p].hand;cards.forEach(c=>{const i=h.findIndex(x=>cid(x)===cid(c));if(i>=0)h.splice(i,1);});
+    G.melds.push({id:++mid,owner:p,cards:sortMeld(cards)});G.P[p].opened=true;try{beep(660,.04);}catch(e){}
+  }
+  function sapaw(p,cards,m){
+    const h=G.P[p].hand;cards.forEach(c=>{const i=h.findIndex(x=>cid(x)===cid(c));if(i>=0)h.splice(i,1);});
+    m.cards=sortMeld(m.cards.concat(cards));
+    if(m.owner===p)G.P[p].selfSap=true;else G.P[m.owner].noDraw=true;try{beep(720,.04);}catch(e){}
+  }
+  function drawStock(p){const c=G.stock.pop();G.P[p].hand.push(c);G.lastStock=p;G.phase='act';return c;}
+  function canCall(p){const q=G.P[p];return G.phase==='start'&&!G.first&&q.opened&&!q.noDraw;}
+  function endTurn(p){
+    const q=G.P[p];q.noDraw=q.selfSap;q.selfSap=false;
+    if(!q.hand.length)return finishRound('tongits',p);
+    if(!G.stock.length)return finishRound('stock',p);
+    G.first=false;G.turn=(p+1)%3;G.phase='start';sel=[];
+    if(G.turn===0)say(canCall(0)?'Your turn. Draw a card, or call DRAW if you think your hand has the lowest points.':'Your turn. Click the deck to draw, or select cards that make a meld with the top discard, then click the discard.');
+    render();if(G.turn!==0)aiTurn(G.turn);
+  }
+  function discard(p,c){const h=G.P[p].hand;h.splice(h.findIndex(x=>cid(x)===cid(c)),1);G.disc.push(c);try{beep(420,.03);}catch(e){}endTurn(p);}
+  /* ---------- end of the hand ---------- */
+  function finishRound(how,p,extra={}){
+    const pts=[0,1,2].map(handPts);let win,base=1,why='';
+    if(how==='tongits'){win=p;base=3;why=`${NAMES[p]} used up every card: TONG-ITS!`;}
+    else if(how==='draw'){
+      const ch=extra.challengers;
+      if(!ch.length){win=p;why=`${NAMES[p]} called DRAW and nobody fought.`;}
+      else{const order=[(p+1)%3,(p+2)%3,p].filter(i=>i===p||ch.includes(i));const lo=Math.min(...order.map(i=>pts[i]));win=order.find(i=>pts[i]===lo);base=3;
+        why=`${NAMES[p]} called DRAW. ${ch.map(i=>NAMES[i]).join(' and ')} fought. Lowest points wins${order.filter(i=>pts[i]===lo).length>1?' (a tie goes to the challenger)':''}.`;}
+    }else{
+      const open=[0,1,2].filter(i=>G.P[i].opened),pool=open.length?open:[0,1,2];
+      const order=[p,(p+1)%3,(p+2)%3].filter(i=>pool.includes(i));const lo=Math.min(...order.map(i=>pts[i]));win=order.find(i=>pts[i]===lo);
+      why=`The deck ran out. Lowest points among players who opened wins.`;
+    }
+    const aces=G.P[win].hand.filter(c=>c.r===1).length+G.melds.filter(m=>m.owner===win).reduce((a,m)=>a+m.cards.filter(c=>c.r===1).length,0);
+    const pay=[0,1,2].map(i=>i===win?0:base+aces+(G.P[i].opened?0:1));
+    const total=pay.reduce((a,b)=>a+b,0);score[win]+=total;
+    G.over={how,win,why,pts,pay,total,aces,base};G.phase='over';dealer=win;ask=null;
+    log(`Tongits: ${NAMES[win]} won the round (${how}).`);
+    try{const st=JSON.parse(localStorage.getItem('wrs_tongits')||'{}');st.rounds=(st.rounds||0)+1;if(win===0)st.wins=(st.wins||0)+1;localStorage.setItem('wrs_tongits',JSON.stringify(st));}catch(e){}
+    try{beep(win===0?880:300,.12);}catch(e){}
+    render();
+  }
+  async function callDraw(p){
+    const tok=G.tok;G.phase='calling';say(`${NAMES[p]} calls DRAW!`);render();
+    const ch=[];
+    for(const i of [(p+1)%3,(p+2)%3]){
+      if(!G.P[i].opened){say(`${NAMES[i]} has not opened, so cannot fight.`);render();await wait(700);if(!alive(tok))return;continue;}
+      let fight;
+      if(i===0){fight=await new Promise(res=>{ask={text:`${NAMES[p]} called DRAW. Your hand is worth ${handPts(0)} points. Fight (show hands, lowest wins) or fold?`,res};render();});ask=null;}
+      else{await wait(800);if(!alive(tok))return;fight=handPts(i)<=9+Math.floor(Math.random()*5);say(`${NAMES[i]} ${fight?'FIGHTS!':'folds.'}`);render();await wait(700);}
+      if(!alive(tok))return;if(fight)ch.push(i);
+    }
+    finishRound('draw',p,{challengers:ch});
+  }
+  /* ---------- computer players ---------- */
+  async function aiTurn(p){
+    const tok=G.tok,q=G.P[p];
+    await wait(900);if(!alive(tok))return;
+    if(canCall(p)){const hp=handPts(p);if(hp<=6||(hp<=11&&G.stock.length<=5)){return callDraw(p);}}
+    if(G.phase==='start'){
+      const d=G.disc[G.disc.length-1];let took=false;
+      if(d){const b=bestSplit(q.hand.concat([d])),m=b.melds.find(x=>x.some(c=>cid(c)===cid(d)));
+        if(m&&b.dead<bestSplit(q.hand).dead){G.disc.pop();q.hand.push(d);expose(p,m,true);G.phase='act';took=true;say(`${NAMES[p]} took the ${CRANK[d.r]}${CSUIT[d.s]} from the discards and showed a meld.`);}}
+      if(!took){drawStock(p);say(`${NAMES[p]} drew from the deck.`);}
+      render();await wait(900);if(!alive(tok))return;
+    }
+    for(const m of bestSplit(q.hand).melds){expose(p,m);say(`${NAMES[p]} showed a meld.`);render();if(!q.hand.length)return endTurn(p);await wait(700);if(!alive(tok))return;}
+    let again=true;
+    while(again&&q.hand.length){again=false;
+      for(const c of q.hand.slice()){const tgt=G.melds.filter(m=>isMeld(m.cards.concat([c]))).sort((a,b)=>(a.owner===p)-(b.owner===p))[0];
+        if(tgt){sapaw(p,[c],tgt);say(`${NAMES[p]} added (sapaw) the ${CRANK[c.r]}${CSUIT[c.s]} to ${tgt.owner===p?'their own':NAMES[tgt.owner]==='You'?'your':NAMES[tgt.owner]+"'s"} meld.`);render();again=true;await wait(700);if(!alive(tok))return;break;}}}
+    if(!q.hand.length)return endTurn(p);
+    const h=q.hand;let pick=h[0],bs=-1e9;
+    h.forEach(c=>{const pot=h.some(o=>o!==c&&(o.r===c.r||(o.s===c.s&&Math.abs(o.r-c.r)<=2)));const s=val(c)-(pot?6:0)+Math.random();if(s>bs){bs=s;pick=c;}});
+    say(`${NAMES[p]} discarded the ${CRANK[pick.r]}${CSUIT[pick.s]}.`);discard(p,pick);
+  }
+  /* ---------- your actions ---------- */
+  const selCards=()=>G.P[0].hand.filter(c=>sel.includes(cid(c)));
+  function act(a,arg){
+    if(!G||G.turn!==0||G.phase==='over'||G.phase==='calling')return;
+    const me=G.P[0],cs=selCards();
+    if(a==='stock'){if(G.phase!=='start')return say(G.first?'The dealer does not draw on the first turn.':'You already drew this turn.',true),render();const c=drawStock(0);sel=[];say(`You drew the ${CRANK[c.r]}${CSUIT[c.s]}. Show melds or add to melds if you can, then discard one card.`);}
+    else if(a==='disc'){
+      if(G.phase!=='start')return say('You can only take the discard instead of drawing, at the start of your turn.',true),render();
+      const d=G.disc[G.disc.length-1];if(!d)return;
+      if(cs.length<2||!isMeld(cs.concat([d])))return say(`To take the ${CRANK[d.r]}${CSUIT[d.s]}, first select 2 or more cards from your hand that make a meld with it.`,true),render();
+      G.disc.pop();me.hand.push(d);expose(0,cs.concat([d]),true);G.phase='act';sel=[];say('You took the discard and showed the meld. Now discard one card.');
+      if(!me.hand.length)return endTurn(0);
+    }
+    else if(a==='meld'){
+      if(G.phase!=='act')return say('Draw first (click the deck or take the discard).',true),render();
+      if(!isMeld(cs))return say('That is not a meld. A meld is 3 or 4 of the same rank, or 3+ cards in a row of the same suit (A is low).',true),render();
+      expose(0,cs);sel=[];say('Meld shown. You are now "opened".');if(!me.hand.length)return endTurn(0);
+    }
+    else if(a==='sapaw'){
+      if(G.phase!=='act')return say('Draw first, then you can add cards to melds.',true),render();
+      const m=G.melds.find(x=>x.id===arg);if(!m)return;
+      if(!cs.length)return say('Select the card(s) from your hand first, then click a meld on the table.',true),render();
+      if(!isMeld(m.cards.concat(cs)))return say('Those cards do not fit that meld.',true),render();
+      sapaw(0,cs,m);sel=[];say(m.owner===0?'Added to your own meld. (You cannot call DRAW on your next turn.)':`Sapaw! ${NAMES[m.owner]} cannot call DRAW on their next turn.`);if(!me.hand.length)return endTurn(0);
+    }
+    else if(a==='discard'){
+      if(G.phase!=='act')return say('Draw first, then discard.',true),render();
+      if(cs.length!==1)return say('Select exactly one card to discard.',true),render();
+      sel=[];discard(0,cs[0]);return;
+    }
+    else if(a==='call'){if(!canCall(0))return;callDraw(0);return;}
+    render();
+  }
+  /* ---------- drawing ---------- */
+  const meldHTML=(m,clickable)=>`<div class="tmeld ${clickable?'can':''}" data-m="${m.id}">${m.cards.map(c=>cardHTML(c,'mini')).join('')}</div>`;
+  function oppHTML(i){const q=G.P[i],showAll=G.phase==='over';
+    return `<div class="topp ${G.turn===i&&G.phase!=='over'?'on':''}"><div class="tnm">${i===1?'🧑🏽':'👩🏻'} <b>${NAMES[i]}</b> <span class="tsc">${score[i]} pts</span></div>
+      <div class="tst">${q.opened?'✅ Opened':'⚪ Not opened'}${q.noDraw&&!showAll?' · can\'t call draw':''}</div>
+      <div class="tbacks">${showAll?q.hand.map(c=>cardHTML(c,'mini')).join(''):`${cardHTML(null,'mini')}<span>× ${q.hand.length}</span>`}</div>
+      <div class="tmelds">${G.melds.filter(m=>m.owner===i).map(m=>meldHTML(m,G.turn===0&&G.phase==='act')).join('')}</div></div>`;}
+  function render(){
+    if(!G)return;
+    const me=G.P[0],my=G.turn===0&&G.phase!=='over'&&G.phase!=='calling';
+    const hand=me.hand.slice().sort(sortBy==='suit'?(a,b)=>'SHCD'.indexOf(a.s)-'SHCD'.indexOf(b.s)||a.r-b.r:(a,b)=>a.r-b.r||'SHCD'.indexOf(a.s)-'SHCD'.indexOf(b.s));
+    const d=G.disc[G.disc.length-1],O=G.over;
+    body.innerHTML=`<div class="tg">
+      <div class="tgbar"><b>🃏 Tongits</b><span>Round ${round}</span><span>You <b>${score[0]}</b> · Lito <b>${score[1]}</b> · Mara <b>${score[2]}</b></span><span class="tgsp"></span><button data-a="rules">📖 Rules</button><button data-a="newgame">New game</button></div>
+      <div class="tgmid">${oppHTML(2)}
+        <div class="tcenter"><div class="tpiles"><div class="tpile ${my&&G.phase==='start'?'can':''}" data-a="stock">${G.stock.length?cardHTML(null):'<div class="pslot"></div>'}<small>Deck · ${G.stock.length}</small></div>
+          <div class="tpile ${my&&G.phase==='start'&&d?'can':''}" data-a="disc">${d?cardHTML(d):'<div class="pslot"></div>'}<small>Discards · ${G.disc.length}</small></div></div>
+          <div class="tnote ${noteBad?'bad':''}">${esc(note)}</div>
+          <div class="tturn">${G.phase==='over'?'Round over':G.turn===0?'▶ Your turn':`${NAMES[G.turn]} is playing…`}</div></div>
+        ${oppHTML(1)}</div>
+      <div class="tmine"><span class="tlbl">Your melds ${me.opened?'✅':'⚪ (not opened)'}</span>${G.melds.filter(m=>m.owner===0).map(m=>meldHTML(m,my&&G.phase==='act')).join('')||'<span class="muted">none yet</span>'}</div>
+      <div class="thand ${G.turn===0&&G.phase!=='over'?'on':''}">${hand.map(c=>cardHTML(c,(sel.includes(cid(c))?'sel ':'')+'hcard',`data-c="${cid(c)}"`)).join('')}</div>
+      <div class="tbtns"><button data-a="call" ${my&&canCall(0)?'':'disabled'}>📣 Call DRAW</button><button data-a="meld" ${my&&G.phase==='act'?'':'disabled'}>Show meld</button><button data-a="discard" ${my&&G.phase==='act'?'':'disabled'}>Discard</button>
+        <button data-a="sort">Sort: ${sortBy==='suit'?'suit':'rank'}</button><span class="tpts">Your hand: <b>${handPts(0)}</b> pts${me.noDraw?' · can\'t call draw next turn':''}</span></div>
+      ${ask?`<div class="tgover"><div><h3>📣 DRAW called</h3><p>${esc(ask.text)}</p><button data-a="fight">⚔ Fight</button> <button data-a="fold">Fold</button></div></div>`:''}
+      ${O?`<div class="tgover"><div><h3>${O.win===0?'🏆 You win the round!':`${NAMES[O.win]} wins the round`}</h3><p>${esc(O.why)}</p>
+        <table class="res">${[0,1,2].map(i=>`<tr><td>${NAMES[i]}${i===O.win?' 🏆':''}${!G.P[i].opened?' <b style="color:#b3261e">BURNED</b>':''}</td><td>${G.P[i].hand.map(c=>cardHTML(c,'mini')).join('')||'—'}</td><td class="n">${O.pts[i]} pts in hand</td><td class="n">${i===O.win?'+'+O.total:'−'+O.pay[i]}</td></tr>`).join('')}</table>
+        <p class="muted">Each player pays the winner ${O.base} (${O.how==='tongits'?'Tong-its':O.how==='draw'&&O.base===3?'won a challenged draw':'win'})${O.aces?` + ${O.aces} for the winner's aces`:''}, plus 1 more if they were burned (never opened).</p><button data-a="next">Next round ➜</button></div></div>`:''}
+      <div class="tgrules" style="display:none"><div><h3>How to play Tongits</h3><ul>
+        <li>3 players, 52 cards. The dealer gets 13 cards, the others 12. The rest is the deck. A=1 point, J/Q/K=10, other cards = their number.</li>
+        <li><b>Meld</b>: 3 or 4 cards of the same rank, or 3+ cards in a row of the same suit (A-2-3 is fine, Q-K-A is not).</li>
+        <li><b>Your turn</b>: draw from the deck, <i>or</i> take the top discard if it makes a meld with 2+ cards from your hand (you must show that meld). Then you may show melds and add cards to any meld on the table (<b>sapaw</b>). End by discarding one card. The dealer skips the draw on the very first turn.</li>
+        <li><b>Tong-its</b>: use up all your cards and you win at once.</li>
+        <li><b>Call DRAW</b> at the start of your turn (before drawing) if you have opened. You can't if someone added to your melds since your last turn, or if you added to your own melds last turn. Players who opened may fight or fold. Lowest points wins, and a tie goes to the challenger.</li>
+        <li>If the deck runs out, the lowest points wins. Players who never showed a meld are <b>burned</b> and cannot win.</li></ul><button data-a="rulesx">Got it</button></div></div></div>`;
+  }
+  body.addEventListener('click',e=>{
+    const t=e.target;const b=t.closest('[data-a]');
+    if(t.closest('button'))t.closest('button').blur();
+    const hc=t.closest('.hcard');
+    if(hc&&!G.over){const id=hc.dataset.c;sel=sel.includes(id)?sel.filter(x=>x!==id):sel.concat([id]);render();return;}
+    const m=t.closest('.tmeld.can');if(m){act('sapaw',+m.dataset.m);return;}
+    if(!b)return;const a=b.dataset.a;
+    if(a==='rules'){body.querySelector('.tgrules').style.display='flex';return;}
+    if(a==='rulesx'){body.querySelector('.tgrules').style.display='none';return;}
+    if(a==='sort'){sortBy=sortBy==='suit'?'rank':'suit';render();return;}
+    if(a==='newgame'){score=[0,0,0];round=0;dealer=Math.floor(Math.random()*3);newRound();return;}
+    if(a==='next'){newRound();return;}
+    if(a==='fight'||a==='fold'){if(ask){const r=ask.res;ask=null;r(a==='fight');}return;}
+    act(a);
+  });
+  newRound();
+  return {onKey(){},destroy(){if(G)G.tok=-1;},_test:{get G(){return G;},act,get sel(){return sel;},set sel(v){sel=v;},bestSplit,isMeld,get score(){return score;},render,answer(f){if(ask){const r=ask.res;ask=null;r(f);}}}};
+}
+
 function minesApp(body,w){
   const LV={Easy:[9,9,10],Medium:[16,16,40]};
   let lv='Easy',R,C,M,mine,num,open,flag,started,over,secs,tm=null;
@@ -3223,7 +3737,7 @@ function hint(){
   if(sc==='desktop'){
     const a=afterTodo();
     if(a.length)return T('🎉 Windows is installed! Now the after-install tasks:','🎉 Naka-install na ang Windows! Ngayon ang after-install tasks:')+'<br>'+a.slice(0,3).map(x=>'• '+x).join('<br>')+(a.length>3?`<br><small>${T(`(+${a.length-3} more after these)`,`(+${a.length-3} pa pagkatapos nito)`)}</small>`:'');
-    return T('🎉 All done! Click <b>Finish &amp; Submit</b> (top right).<br><br>🎮 Bonus: press the <b>Windows key</b> and play <b>Mines</b>, <b>Snake</b> or <b>Pinball</b>.','🎉 Tapos na! I-click ang <b>Finish &amp; Submit</b> (kanan sa itaas).<br><br>🎮 Bonus: pindutin ang <b>Windows key</b> at laruin ang <b>Mines</b>, <b>Snake</b> o <b>Pinball</b>.');
+    return T('🎉 All done! Click <b>Finish &amp; Submit</b> (top right).<br><br>🎮 Bonus: press the <b>Windows key</b> and play <b>Mines</b>, <b>Snake</b>, <b>Pinball</b>, <b>Solitaire</b> or <b>Tongits</b>.','🎉 Tapos na! I-click ang <b>Finish &amp; Submit</b> (kanan sa itaas).<br><br>🎮 Bonus: pindutin ang <b>Windows key</b> at laruin ang <b>Mines</b>, <b>Snake</b>, <b>Pinball</b>, <b>Solitaire</b> o <b>Tongits</b>.');
   }
   return '';
 }
@@ -3272,14 +3786,17 @@ function startScreen(){
     <label>${T('Which Windows will you install?','Aling Windows ang i-i-install mo?')}</label>
     <div class="choice"><label><input type="radio" name="ver" value="11" checked>Windows 11<br><span class="muted">${T('Newer setup screens','Bagong setup screens')}</span></label><label><input type="radio" name="ver" value="10">Windows 10<br><span class="muted">${T('Classic setup screens','Klasikong setup screens')}</span></label></div>
     <label>Mode</label>
-    <div class="choice"><label><input type="radio" name="mode" value="practice" checked>🧭 Practice<br><span class="muted">${T('Hints tell you what to do next. Some big mistakes are blocked.','May hints kung ano ang susunod. May mga malaking mali na hinaharang.')}</span></label><label><input type="radio" name="mode" value="assess">🔒 Assessment<br><span class="muted">${T('No hints. Your score is final.','Walang hints. Final ang score mo.')}</span></label></div>
+    <div class="choice"><label><input type="radio" name="mode" value="practice" checked>🧭 Practice<br><span class="muted">${T('Hints tell you what to do next. Some big mistakes are blocked.','May hints kung ano ang susunod. May mga malaking mali na hinaharang.')}</span></label><label><input type="radio" name="mode" value="assess">🔒 Assessment<br><span class="muted">${T('No hints. Your score is final.','Walang hints. Final ang score mo.')}</span></label><label><input type="radio" name="mode" value="pt">📝 Performance Task<br><span class="muted">${T('Full job, no help at all. Rubric on a button. The result gets a teacher seal.','Buong trabaho, walang tulong. May rubric sa button. May teacher seal ang resulta.')}</span></label></div>
     <label>${T('What is included in this job?','Ano ang kasama sa trabahong ito?')}</label>
     <label class="chk"><input type="checkbox" id="sPrep" checked><span><b>🧰 ${T('Preparation','Preparation')}</b><span class="why">${T('Back up files in the old Windows, check the edition, save the BitLocker key, make the USB with Rufus.','I-backup ang files sa lumang Windows, alamin ang edition, i-save ang BitLocker key, gumawa ng USB gamit ang Rufus.')}</span></span></label>
     <label class="chk"><input type="checkbox" id="sAfter" checked><span><b>🛠 ${T('After-install tasks','After-install tasks')}</b><span class="why">${T('Drivers, Wi-Fi, Windows Update, activation, drive letter, rename, antivirus, apps, restore point.','Drivers, Wi-Fi, Windows Update, activation, drive letter, rename, antivirus, apps, restore point.')}</span></span></label>
     <label class="chk"><input type="checkbox" id="sHic" checked><span><b>🧩 ${T('Realistic problems','Makatotohanang problema')}</b><span class="why">${T('The customer\'s PC may have a surprise: a missing storage driver, BitLocker, or a wrong BIOS setting.','Maaaring may sorpresa ang PC ng customer: kulang na storage driver, BitLocker, o maling BIOS setting.')}</span></span></label>
     <p class="muted" style="margin-top:12px">${T('Tip: press the keys on your real keyboard (on laptops, hold Fn for F-keys). A full job takes about 30 to 40 minutes. Untick a part to make it shorter.','Tip: pindutin ang mga key sa totoong keyboard (sa laptop, i-hold ang Fn para sa F-keys). Mga 30 hanggang 40 minuto ang buong trabaho. Alisin ang check sa isang bahagi para umikli.')}</p>
-    <div style="text-align:right;margin-top:10px"><button class="big" id="go">Start ➜</button></div></div></div>`;
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><button class="linkbtn" id="sTeach">🔍 ${T('Teacher: check a PT seal','Teacher: suriin ang PT seal')}</button><button class="big" id="go">Start ➜</button></div></div></div>`;
   $('#sLang').onclick=()=>{setLang(LANG==='en'?'fil':'en');};
+  $('#sTeach').onclick=teacherCheck;
+  const syncPT=()=>{const pt=document.querySelector('input[name=mode]:checked').value==='pt';['#sPrep','#sAfter','#sHic'].forEach(id=>{const c=$(id);if(pt){c.dataset.was=c.checked?'1':'0';c.checked=true;}else if(c.dataset.was){c.checked=c.dataset.was==='1';delete c.dataset.was;}c.disabled=pt;});};
+  document.querySelectorAll('input[name=mode]').forEach(x=>x.onchange=syncPT);
   $('#go').onclick=()=>{
     const name=$('#sName').value.trim(),section=$('#sSec').value.trim(),no=$('#sNo').value.trim();
     if(!name||!section){toast(T('Please type your name and section.','Pakisulat ang pangalan at seksyon mo.'),'bad');return;}
@@ -3304,10 +3821,12 @@ function preCheck(info){
   $('#chk').onclick=()=>{
     if(checked){beginSim(info,S_pre);return;}
     let right=0;
+    const pt=info.mode==='pt';
     $$('.chk').forEach(l=>{const i=+l.dataset.i;const on=l.querySelector('input').checked;const ok=on===PRE[i][1];if(ok)right++;
+      if(pt){l.querySelector('input').disabled=true;return;}
       l.classList.add(ok?'right':'wrong');l.querySelector('.why').textContent=(PRE[i][1]?T('✔ Do this. ','✔ Gawin ito. '):T('✘ Don\'t do this. ','✘ Huwag gawin. '))+T(...PRE[i][2]);l.querySelector('input').disabled=true;});
     S_pre=Math.round(right/PRE.length*10);
-    $('#pcRes').textContent=T(`You got ${right} of ${PRE.length} right.`,`Tama ang ${right} sa ${PRE.length}.`);
+    $('#pcRes').textContent=pt?T('Answers saved. They will be checked in your result.','Naka-save ang sagot. Makikita sa resulta mo.'):T(`You got ${right} of ${PRE.length} right.`,`Tama ang ${right} sa ${PRE.length}.`);
     $('#chk').textContent=T('Go to the workbench ➜','Pumunta sa workbench ➜');checked=true;
   };
 }
@@ -3336,6 +3855,8 @@ function newState(info){
 }
 function beginSim(info,pre){
   PID=1;S=newState(info);S.precheck=pre;RF=null;
+  if(S.mode==='pt'){try{const k='wrs_pt',a=JSON.parse(localStorage.getItem(k)||'{}'),id=ptNorm(info.name)+'|'+ptNorm(info.section);a[id]=(a[id]||0)+1;S.ptAttempt=a[id];localStorage.setItem(k,JSON.stringify(a));}catch(e){S.ptAttempt=1;}}
+  closeRubric();
   if(CHALLENGES[S.ticket.hiccup]){S.challenge=S.ticket.hiccup;CHALLENGES[S.challenge].set(S.bios);}
   if(!S.scope.prep){
     const dest=S.fs['D:']['Customer Backup'];
@@ -3352,9 +3873,9 @@ function beginSim(info,pre){
 }
 setInterval(()=>{if(S&&!S.ended)$('#pTime').textContent=elapsed();},1000);
 
-function computeScore(){
+function computeScore(dry){
   const m=S.mission,o=S.oobe,done=S.installStage>=2,t=S.ticket;
-  if(t.bitlocker&&S.installStage>=1&&!blSafe()&&!S.mk.blkey)mistake('blkey','The BitLocker recovery key was not saved somewhere safe before the reformat. The customer\'s BACKUP drive is locked forever.',0,{critical:true});
+  if(!dry&&t.bitlocker&&S.installStage>=1&&!blSafe()&&!S.mk.blkey)mistake('blkey','The BitLocker recovery key was not saved somewhere safe before the reformat. The customer\'s BACKUP drive is locked forever.',0,{critical:true});
   const d0=S.disks[0];
   const tg=findPart(S.target);
   const delCount=S.origIds.filter(id=>!d0.parts.some(p=>p.id===id)).length;
@@ -3412,8 +3933,57 @@ function computeScore(){
   if(crit)total=Math.min(total,60);
   return {sec,rows,got,max,base,ded,crit,total,done};
 }
+/* ---------- Performance Task: seal, teacher check, rubric ---------- */
+const PT_SALT='MGCNLCA-ICT8-PT-7Q2';
+function ptNorm(x){return String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');}
+function ptCode(name,section,ver,scope,status,tk,total){
+  const h=hashCode([PT_SALT,ptNorm(name),ptNorm(section),ver,scope,status,tk,total].join('|'))+hashCode([total,tk,PT_SALT,ptNorm(section),status,ptNorm(name),scope,ver].join('#')).slice(-3);
+  return `PT${ver}${scope}${status}-${tk}-${total}-${h}`;
+}
+function ptSealHTML(r,scope,time){
+  const status=S.submitted?'S':'E',tk=String(S.ticket.no).replace(/\D/g,'');
+  const code=ptCode(S.info.name,S.info.section,S.ver,scope,status,tk,r.total);
+  const d=new Date(S.endT||Date.now());
+  return `<div class="ptseal ${S.submitted?'':'early'}"><div class="ring"><div class="core"><small>ICT 8 · MGCNLCA</small><b>PERFORMANCE<br>TASK</b><span>${S.submitted?'✔ SUBMITTED':'ENDED EARLY'}</span><small>${d.toLocaleDateString()}</small></div></div>
+    <div class="ptinfo"><div class="ptt">${T('Performance Task verification seal','Performance Task verification seal')}</div>
+    <div><b>${esc(S.info.name)}</b> · ${esc(S.info.section)}${S.info.no?' · No. '+esc(S.info.no):''}</div>
+    <div>Windows ${S.ver} · ${esc(S.ticket.no)} · ${T('Score','Score')} <b>${r.total}</b> · ${T('Time','Oras')} ${time}</div>
+    <div>${d.toLocaleString()} · ${T('PT attempt','PT attempt')} #${S.ptAttempt||1} ${T('on this computer','sa computer na ito')}</div>
+    <div class="ptcode">${code}</div>
+    <small>${S.submitted?T('Submitted with Finish &amp; Submit. No hints were available.','Na-submit gamit ang Finish &amp; Submit. Walang hints.'):T('The student ended the attempt before submitting.','Tinapos ng estudyante ang attempt bago mag-submit.')}</small></div></div>`;
+}
+function teacherCheck(){
+  const o=$('#overlay');o.className='';
+  o.innerHTML=`<div class="panel"><div class="hd"><h1>🔍 ${T('Teacher: check a Performance Task seal','Teacher: suriin ang Performance Task seal')}</h1><p>${T('Type the name, section and code exactly as they appear on the student\'s result. Capital letters and spaces do not matter.','I-type ang pangalan, seksyon at code gaya ng nasa resulta ng estudyante.')}</p></div><div class="bd">
+    <div class="grid2"><div><label>${T('Student name','Pangalan')}</label><input type="text" id="tName"></div><div><label>${T('Class &amp; Section','Klase at Seksyon')}</label><input type="text" id="tSec"></div></div>
+    <label>${T('Seal code','Seal code')}</label><input type="text" id="tCode" placeholder="PT11PIAS-2481-87-XXXXXXXXXX" style="font-family:Consolas,monospace">
+    <div id="tRes" style="margin-top:12px"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:12px"><button class="big gold" id="tBack">← ${T('Back','Bumalik')}</button><button class="big" id="tGo">${T('Check','Suriin')}</button></div></div></div>`;
+  $('#tBack').onclick=startScreen;
+  $('#tGo').onclick=()=>{
+    const code=$('#tCode').value.trim().toUpperCase().replace(/\s+/g,''),m=code.match(/^PT(10|11)(P?IA?)([SE])-(\d+)-(\d{1,3})-([0-9A-Z]{10})$/);
+    const res=$('#tRes');
+    if(!m){res.innerHTML=`<div class="banner bad">❌ ${T('This is not a Performance Task seal code. Practice and Assessment results never have one.','Hindi ito Performance Task seal code.')}</div>`;return;}
+    const ok=ptCode($('#tName').value,$('#tSec').value,m[1],m[2],m[3],m[4],+m[5])===code;
+    const sc={PIA:'full job',IA:'install + after-install',PI:'prep + install',I:'install only'}[m[2]]||m[2];
+    res.innerHTML=ok?`<div class="banner ok">✅ ${T('Valid seal.','Valid ang seal.')} ${T('Performance Task','Performance Task')} · Windows ${m[1]} · TKT-${m[4]} · ${T('score','score')} <b>${m[5]}</b> / 100 · ${sc} · ${m[3]==='S'?T('submitted','na-submit'):T('ended early (not submitted)','tinapos nang maaga (hindi na-submit)')}</div>`
+      :`<div class="banner bad">❌ ${T('Does not match. Check the spelling of the name and section. If they are correct, the score, code or seal was changed.','Hindi tugma. Suriin ang spelling ng pangalan at seksyon. Kung tama, binago ang score, code o seal.')}</div>`;
+  };
+}
+function rubricHTML(){
+  const r=computeScore(true);
+  const clean=x=>x.replace(/\s*\(\d+\s*\/\s*\d+[^)]*\)/g,'');
+  return `<div class="rubhd"><b>📋 ${T('Performance Task rubric','Performance Task rubric')}</b><button id="rubX" title="Hide">✕</button></div>
+  <p class="muted" style="margin:4px 0 8px">${T('Windows','Windows')} ${S.ver} · ${esc(S.ticket.no)}. ${T('Full points: done exactly as the work order says. Partial: only part of it is right. 0: not done.','Buong puntos: ginawa ayon sa work order. Bahagya: may tama lang na bahagi. 0: hindi ginawa.')}</p>
+  <table class="res">${r.sec.map(s=>`<tr><th>${esc(s.n)}</th><th class="n">${s.rows.reduce((a,x)=>a+x[2],0)}</th></tr>`+s.rows.map(x=>`<tr><td>${esc(clean(x[0]))}</td><td class="n">${x[2]}</td></tr>`).join('')).join('')}
+  <tr><td><b>${T('Total (scaled to 100)','Kabuuan (scaled to 100)')}</b></td><td class="n"><b>${r.max} → 100</b></td></tr></table>
+  <p style="font-size:12.5px;margin:8px 0 0"><b>${T('Deductions','Bawas')}:</b> ${T('each mistake costs points (for example: wrong boot settings, pulling the USB during install, falling for the scam). <b>Critical errors</b> (erasing the customer\'s BACKUP drive, losing the BitLocker key) cap the score at <b>60</b>.','may bawas ang bawat mali (halimbawa: maling boot settings, pagtanggal ng USB habang nag-i-install, pagkahulog sa scam). Ang <b>critical errors</b> (pagbura ng BACKUP drive, pagkawala ng BitLocker key) ay hanggang <b>60</b> lang ang score.')}</p>`;
+}
+function toggleRubric(){const p=$('#rubric');if(!S)return;if(p.classList.contains('show')){closeRubric();return;}p.innerHTML=rubricHTML();p.classList.add('show');$('#rubX').onclick=closeRubric;}
+function closeRubric(){const p=$('#rubric');if(p){p.classList.remove('show');p.innerHTML='';}}
 function hashCode(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36).toUpperCase().padStart(7,'0').slice(-7);}
 function finish(){
+  closeRubric();
   S.ended=true;S.endT=Date.now();S.ph.end=S.ph.end||S.endT;clearTimers();S.wins=[];
   const lp=$('.laptop');if(lp){$('#overlay').className='hide';}
   if(S.screen==='desktop')render(true);
@@ -3432,9 +4002,10 @@ function showResult(){
   const code=`W${S.ver}${scope}-${r.total}-${hashCode([S.info.name,S.info.section,r.total,time,S.mistakes.length,S.ver,S.mode,scope].join('|'))}`;
   const o=$('#overlay');o.className='';
   const lostAt=S.mistakes.length?S.log.filter(l=>l.cls==='bad'):[];
-  o.innerHTML=`<div class="panel" id="report"><div class="hd"><h1>${T('Result','Resulta')} · Windows ${S.ver} · ${esc(S.ticket.no)}</h1><p>${esc(S.info.name)} · ${esc(S.info.section)}${S.info.no?' · No. '+esc(S.info.no):''} · ${S.mode==='practice'?'Practice':'Assessment'} · ${T('Time','Oras')} ${time} · ${new Date().toLocaleString()}</p></div><div class="bd">
-    <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap"><div class="score">${r.total} / 100</div><div>${T('Completion code','Completion code')}<br><span class="code">${code}</span></div>
+  o.innerHTML=`<div class="panel" id="report"><div class="hd"><h1>${T('Result','Resulta')} · Windows ${S.ver} · ${esc(S.ticket.no)}</h1><p>${esc(S.info.name)} · ${esc(S.info.section)}${S.info.no?' · No. '+esc(S.info.no):''} · ${modeName(S.mode)} · ${T('Time','Oras')} ${time} · ${new Date().toLocaleString()}</p></div><div class="bd">
+    <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap"><div class="score">${r.total} / 100</div>${S.mode==='pt'?'':`<div>${T('Completion code','Completion code')}<br><span class="code">${code}</span></div>`}
       <div class="muted">${T('Customer','Customer')}: ${esc(S.ticket.customer)}<br>${T('Problem on this PC','Problema sa PC na ito')}: ${esc({vmd:'Intel VMD storage driver',bitlocker:'BitLocker on the BACKUP drive',csm:'Legacy/CSM boot mode',fast:'Fast Boot on',tpm:'TPM turned off',none:'none'}[S.ticket.hiccup])}</div></div>
+    ${S.mode==='pt'?ptSealHTML(r,scope,time):`<div class="banner nopt">${T(`${modeName(S.mode)} result. This is NOT a Performance Task submission.`,`Resulta ng ${modeName(S.mode)}. HINDI ito Performance Task submission.`)}</div>`}
     ${r.crit?`<div class="banner bad">⛔ ${T('Critical error: the customer\'s data or drive was damaged. Score is capped at 60.','Critical error: nasira ang data o drive ng customer. Hanggang 60 lang ang score.')}</div>`:''}
     ${!r.done?`<div class="banner bad">${T('The job was not finished (Windows did not reach the desktop).','Hindi natapos ang trabaho (hindi umabot sa desktop ang Windows).')}</div>`:`<div class="banner ok">✅ ${T('Windows reached the desktop.','Umabot sa desktop ang Windows.')}</div>`}
     <table class="res"><tr><th>${T('Task','Gawain')}</th><th>${T('Points','Puntos')}</th></tr>${r.sec.map(s=>`<tr><th colspan="2" style="background:#f3ecd2">${esc(s.n)} (${s.rows.reduce((a,x)=>a+x[1],0)} / ${s.rows.reduce((a,x)=>a+x[2],0)})</th></tr>`+s.rows.map(x=>`<tr><td>${x[1]>=x[2]?'✅':x[1]>0?'🟨':'❌'} ${esc(x[0])}</td><td class="n">${x[1]} / ${x[2]}</td></tr>`).join('')).join('')}
@@ -3443,7 +4014,7 @@ function showResult(){
     <div class="grid2" style="margin-top:14px;align-items:start"><div><h3 style="margin:0 0 6px;font-size:15px">⏱ ${T('Time per phase','Oras bawat bahagi')}</h3><table class="res">${phaseRows().map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${x[1]}</td></tr>`).join('')}</table></div>
     <div><h3 style="margin:0 0 6px;font-size:15px">${T('Mistakes','Mga mali')} (${S.mistakes.length})</h3>
     ${S.mistakes.length?'<ul style="margin:0;padding-left:20px;font-size:13px">'+S.mistakes.map(x=>`<li>${x.critical?'<b style="color:#b3261e">CRITICAL</b> ':''}${esc(x.text)}${x.pts?` (−${x.pts})`:''}</li>`).join('')+'</ul>':`<p class="muted">${T('None. Excellent work! 🎉','Wala. Napakahusay! 🎉')}</p>`}</div></div>
-    <details class="steplog" ${S.mode==='assess'?'':'open'}><summary>📜 ${T('Step log: what you did and when','Step log: ano ang ginawa mo at kailan')} (${S.log.length})</summary><div class="sl">${S.log.map(l=>`<div class="${l.cls}"><span>${l.t}</span>${esc(l.msg)}</div>`).join('')}</div></details>
+    <details class="steplog" ${S.mode==='practice'?'open':''}><summary>📜 ${T('Step log: what you did and when','Step log: ano ang ginawa mo at kailan')} (${S.log.length})</summary><div class="sl">${S.log.map(l=>`<div class="${l.cls}"><span>${l.t}</span>${esc(l.msg)}</div>`).join('')}</div></details>
     <p class="muted" style="margin-top:14px">📸 ${T('Take a screenshot of this page (or Print → Save as PDF) and submit it in Google Classroom.','Kunan ng screenshot ang page na ito (o Print → Save as PDF) at i-submit sa Google Classroom.')}</p>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="big gold" onclick="document.querySelectorAll('details.steplog').forEach(d=>d.open=true);window.print()">🖨 Print / Save PDF</button>${r.done&&S.on?`<button class="big gold" id="free">🎮 ${T('Free play','Free play')}</button>`:''}<button class="big" id="again">${T('Try again','Ulitin')}</button></div></div></div>`;
   $('#again').onclick=()=>{S=null;startScreen();};
@@ -3452,12 +4023,13 @@ function showResult(){
 $('#btnSubmit').onclick=()=>{
   if(!(S&&S.screen==='desktop'&&S.installStage>=2))return;
   const a=afterTodo();
-  modal(T('Finish & submit?','Tapusin at i-submit?'),a.length?T('You still have unfinished tasks:','May hindi ka pa natatapos:')+'<ul style="font-size:13px">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+T('Submit anyway?','I-submit pa rin?'):T('Submit your work and see your score?','I-submit ang gawa mo at tingnan ang score?'),[{label:T('Cancel','Kanselahin')},{label:'Submit',pri:true,fn:finish}]);
+  modal(T('Finish & submit?','Tapusin at i-submit?'),a.length?T('You still have unfinished tasks:','May hindi ka pa natatapos:')+'<ul style="font-size:13px">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+T('Submit anyway?','I-submit pa rin?'):T('Submit your work and see your score?','I-submit ang gawa mo at tingnan ang score?'),[{label:T('Cancel','Kanselahin')},{label:'Submit',pri:true,fn:()=>{S.submitted=true;finish();}}]);
 };
 $('#btnEnd').onclick=()=>{if(S&&S.ended){showResult();return;}if(S&&!S.ended)modal(T('End this attempt?','Tapusin ang attempt na ito?'),T('Your score will be computed from what you finished so far.','Kukuwentahin ang score mula sa natapos mo.'),[{label:T('Keep working','Magpatuloy')},{label:T('End attempt','Tapusin'),pri:true,fn:finish}]);};
 $('#btnSnd').onclick=()=>{SOUND=!SOUND;$('#btnSnd').textContent=SOUND?'🔊':'🔇';};
 $('#btnLang').onclick=()=>setLang(LANG==='en'?'fil':'en');
 $('#btnLaptop').onclick=()=>openLaptop();
+$('#btnRub').onclick=e=>{e.currentTarget.blur();if(isPT())toggleRubric();};
 try{const l=localStorage.getItem('wrs_lang');if(l==='fil'){LANG='fil';$('#btnLang').textContent='🌐 FIL';}}catch(e){}
 startScreen();
 scaleScreen();
